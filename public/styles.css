@@ -257,10 +257,15 @@
 .shepherd .person .p-wait.on { color: var(--bg); background: var(--text); }
 .shepherd .person .p-bell.on { color: var(--you); background: var(--you-soft); }
 
-.shepherd .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* Column gap 20px so a divider can sit in the middle of it (see below). The clip hides anything past the left edge,
+   so a divider whose group wraps to the start of a line is not drawn; 3px stays visible for focus rings. */
+.shepherd .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; clip-path: inset(-20px -20px -20px -3px); }
 .shepherd .repos, .shepherd .toggles { display: flex; flex-wrap: wrap; gap: 6px; }
 /* Divide the chip groups: repos | approval filters | drafts and dormant. */
-.shepherd #approvals, .shepherd .toggles { padding-left: 10px; border-left: 1px solid var(--line); }
+.shepherd #approvals, .shepherd .toggles { position: relative; }
+.shepherd #approvals::before, .shepherd .toggles::before {
+	content: ''; position: absolute; left: -10px; top: 0; bottom: 0; width: 1px; background: var(--line);
+}
 /* Not taller than the search box, so the sort control does not make the filter row taller. */
 /* Same font as the filter chips beside it; the other segmented controls keep the mono font. */
 .shepherd #sort button { padding-top: 3px; padding-bottom: 3px; font-family: var(--font); font-size: 12.5px; }
@@ -622,6 +627,7 @@
 	.shepherd #repos { order: 3; flex-basis: 100%; }
 	.shepherd #approvals, .shepherd .toggles, .shepherd #sort { order: 4; padding-left: 0; border-left: 0; }
 	.shepherd #sort { margin-left: 0; }
+	.shepherd #approvals::before, .shepherd .toggles::before { display: none; }
 	.shepherd .filters:not(.open) .people, .shepherd .filters:not(.open) .repos, .shepherd .filters:not(.open) .toggles, .shepherd .filters:not(.open) #sort { display: none; }
 }
 
