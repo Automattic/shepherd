@@ -228,6 +228,13 @@
 /* ---------- Filters ---------- */
 .shepherd .filters { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
 .shepherd .people { display: flex; flex-wrap: wrap; gap: 8px; }
+.shepherd .filter-top { display: flex; align-items: flex-start; gap: 10px; }
+/* The search takes whatever the people row leaves, and the sort control takes the rest of the chip row, so both rows end flush. */
+.shepherd .filter-top .people { flex: 0 1 auto; min-width: 0; }
+.shepherd .filter-top .search { flex: 1 1 260px; }
+/* Capped and pinned right, so it does not stretch across the page when it wraps onto its own line. */
+.shepherd #sort { flex: 1 1 auto; max-width: 360px; margin-left: auto; }
+.shepherd #sort button { flex: 1 1 0; white-space: nowrap; }
 .shepherd .person {
 	display: inline-flex; align-items: stretch; border-radius: 999px; overflow: hidden;
 	background: var(--surface); border: 1px solid var(--line);
@@ -255,7 +262,8 @@
 /* Divide the chip groups: repos | approval filters | drafts and dormant. */
 .shepherd #approvals, .shepherd .toggles { padding-left: 10px; border-left: 1px solid var(--line); }
 /* Not taller than the search box, so the sort control does not make the filter row taller. */
-.shepherd #sort button { padding-top: 3px; padding-bottom: 3px; }
+/* Same font as the filter chips beside it; the other segmented controls keep the mono font. */
+.shepherd #sort button { padding-top: 3px; padding-bottom: 3px; font-family: var(--font); font-size: 12.5px; }
 .shepherd .chip-btn {
 	display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 8px; cursor: pointer;
 	border: 1px solid var(--line); background: var(--surface); color: var(--text-2); font-size: 12.5px;
@@ -602,13 +610,14 @@
 
 	/* Search and a Filters button share one line; the chip groups open beneath it. */
 	.shepherd .filters { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
-	.shepherd .filter-row { display: contents; }
-	.shepherd .search { order: 0; flex: 1 1 0; min-width: 0; height: 36px; margin-left: 0; }
+	.shepherd .filter-top, .shepherd .filter-row { display: contents; }
+	.shepherd .search, .shepherd .filter-top .search { order: 0; flex: 1 1 0; min-width: 0; height: 36px; margin-left: 0; }
 	.shepherd .search input { font-size: 16px; } /* 16px keeps iOS from zooming on focus. */
 	.shepherd .filters-btn { display: inline-flex; order: 1; }
 	.shepherd .people { order: 2; flex-basis: 100%; padding-top: 4px; }
 	.shepherd #repos { order: 3; flex-basis: 100%; }
 	.shepherd #approvals, .shepherd .toggles, .shepherd #sort { order: 4; padding-left: 0; border-left: 0; }
+	.shepherd #sort { margin-left: 0; }
 	.shepherd .filters:not(.open) .people, .shepherd .filters:not(.open) .repos, .shepherd .filters:not(.open) .toggles, .shepherd .filters:not(.open) #sort { display: none; }
 }
 

@@ -48,16 +48,19 @@ function shellHtml(header: boolean): string {
 		</details>
 
 		<section class="filters" id="filters">
-			<div class="people" id="people" aria-label="People"></div>
+			<!-- The search sits at the end of the people row, so the chip row below has room to stay on one line. -->
+			<div class="filter-top">
+				<div class="people" id="people" aria-label="People"></div>
+				<label class="search" title="Filter by title, branch, repo, number, author or ticket (/)">
+					<i class="fa-solid fa-magnifying-glass"></i>
+					<input id="q" type="search" aria-label="Filter pull requests" placeholder="Filter by title, branch, ticket" autocomplete="off">
+				</label>
+			</div>
 			<div class="filter-row">
 				<div class="repos" id="repos"></div>
 				<div class="repos" id="approvals" aria-label="Approval filters"></div>
 				<div class="toggles" id="toggles"></div>
 				<div class="seg" id="sort" role="radiogroup" aria-label="Sort order"></div>
-				<label class="search" title="Filter by title, branch, repo, number, author or ticket (/)">
-					<i class="fa-solid fa-magnifying-glass"></i>
-					<input id="q" type="search" aria-label="Filter pull requests" placeholder="Filter by title, branch, ticket" autocomplete="off">
-				</label>
 				<!-- Narrow screens only: the chip groups above collapse behind this button. -->
 				<button class="filters-btn" id="filters-btn" type="button" title="Show or hide the filters" aria-expanded="false" aria-controls="people repos approvals toggles sort">
 					<i class="fa-solid fa-sliders"></i>Filters<span class="count" id="filters-count" hidden></span>
