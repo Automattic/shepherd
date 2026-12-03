@@ -303,6 +303,8 @@
 	background: var(--bg);
 }
 .shepherd .grid-head i { margin-right: 4px; opacity: .8; }
+/* The first heading starts at the cards' left edge, in line with the filter chips; the others stay over their columns. */
+.shepherd .grid-head > :first-child { margin-left: -18px; }
 .shepherd .right { text-align: right; justify-content: flex-end; }
 
 .shepherd #groups { display: flex; flex-direction: column; gap: 8px; }
