@@ -76,7 +76,7 @@ function shellHtml(header: boolean): string {
 				<div title="Unresolved threads from the review bot · Click the count to list them"><i class="fa-solid fa-robot"></i> <span id="ai-review-label">AI review</span></div>
 				<div title="Everyone but the author who commented, reviewed or committed, most recently active first"><i class="fa-solid fa-comments"></i> Participants</div>
 				<div title="Draft, merged or closed, then checks, base age, merge conflicts, a thumbs-up when approved, and lines added and removed"><i class="fa-solid fa-signal"></i> Status</div>
-				<div class="right" title="When the pull request last changed · Hover a row for its refresh button">Updated</div>
+				<div title="When the pull request last changed · Hover a row for its refresh button"><i class="fa-regular fa-clock"></i> Updated</div>
 			</div>
 			<div id="groups"></div>
 			<div class="empty" id="empty" hidden></div>

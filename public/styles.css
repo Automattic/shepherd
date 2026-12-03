@@ -305,6 +305,7 @@
 .shepherd .grid-head i { margin-right: 4px; opacity: .8; }
 /* The first heading starts at the cards' left edge, in line with the filter chips; the others stay over their columns. */
 .shepherd .grid-head > :first-child { margin-left: -18px; }
+.shepherd .grid-head > :last-child { white-space: nowrap; }
 .shepherd .right { text-align: right; justify-content: flex-end; }
 
 .shepherd #groups { display: flex; flex-direction: column; gap: 8px; }
@@ -500,8 +501,9 @@
 .shepherd .size .del { color: var(--bad); }
 
 /* Updated */
-.shepherd .c-upd { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
-.shepherd .upd-time { font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+/* Left-aligned like the other columns; the refresh button that shows on hover follows the time. */
+.shepherd .c-upd { display: flex; align-items: center; gap: 6px; }
+.shepherd .upd-time { white-space: nowrap; font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .shepherd .row-refresh {
 	border: 0; background: transparent; cursor: pointer; color: var(--text-3); width: 22px; height: 22px; border-radius: 6px;
 	display: grid; place-items: center; font-size: 11px; opacity: 0; transition: opacity .15s;
@@ -575,7 +577,7 @@
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1180px) {
-	.shepherd { --cols: minmax(0, 1fr) 140px 120px 140px 120px 104px 72px; }
+	.shepherd { --cols: minmax(0, 1fr) 140px 120px 140px 120px 104px 84px; }
 	.shepherd .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
