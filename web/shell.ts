@@ -48,16 +48,19 @@ function shellHtml(header: boolean): string {
 		</details>
 
 		<section class="filters" id="filters">
-			<div class="people" id="people" aria-label="People"></div>
+			<!-- The search sits at the end of the people row, so the chip row below has room to stay on one line. -->
+			<div class="filter-top">
+				<div class="people" id="people" aria-label="People"></div>
+				<label class="search" title="Filter by title, branch, repo, number, author or ticket (/)">
+					<i class="fa-solid fa-magnifying-glass"></i>
+					<input id="q" type="search" aria-label="Filter pull requests" placeholder="Filter by title, branch, ticket" autocomplete="off">
+				</label>
+			</div>
 			<div class="filter-row">
 				<div class="repos" id="repos"></div>
 				<div class="repos" id="approvals" aria-label="Approval filters"></div>
 				<div class="toggles" id="toggles"></div>
 				<div class="seg" id="sort" role="radiogroup" aria-label="Sort order"></div>
-				<label class="search" title="Filter by title, branch, repo, number, author or ticket (/)">
-					<i class="fa-solid fa-magnifying-glass"></i>
-					<input id="q" type="search" aria-label="Filter pull requests" placeholder="Filter by title, branch, ticket" autocomplete="off">
-				</label>
 				<!-- Narrow screens only: the chip groups above collapse behind this button. -->
 				<button class="filters-btn" id="filters-btn" type="button" title="Show or hide the filters" aria-expanded="false" aria-controls="people repos approvals toggles sort">
 					<i class="fa-solid fa-sliders"></i>Filters<span class="count" id="filters-count" hidden></span>
@@ -73,7 +76,7 @@ function shellHtml(header: boolean): string {
 				<div title="Unresolved threads from the review bot · Click the count to list them"><i class="fa-solid fa-robot"></i> <span id="ai-review-label">AI review</span></div>
 				<div title="Everyone but the author who commented, reviewed or committed, most recently active first"><i class="fa-solid fa-comments"></i> Participants</div>
 				<div title="Draft, merged or closed, then checks, base age, merge conflicts, a thumbs-up when approved, and lines added and removed"><i class="fa-solid fa-signal"></i> Status</div>
-				<div class="right" title="When the pull request last changed · Hover a row for its refresh button">Updated</div>
+				<div title="When the pull request last changed · Hover a row for its refresh button"><i class="fa-regular fa-clock"></i> Updated</div>
 			</div>
 			<div id="groups"></div>
 			<div class="empty" id="empty" hidden></div>

@@ -228,6 +228,13 @@
 /* ---------- Filters ---------- */
 .shepherd .filters { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
 .shepherd .people { display: flex; flex-wrap: wrap; gap: 8px; }
+.shepherd .filter-top { display: flex; align-items: flex-start; gap: 10px; }
+/* The search takes whatever the people row leaves, and the sort control takes the rest of the chip row, so both rows end flush. */
+.shepherd .filter-top .people { flex: 0 1 auto; min-width: 0; }
+.shepherd .filter-top .search { flex: 1 1 260px; }
+/* Capped and pinned right, so it does not stretch across the page when it wraps onto its own line. */
+.shepherd #sort { flex: 1 1 auto; max-width: 360px; margin-left: auto; }
+.shepherd #sort button { flex: 1 1 0; white-space: nowrap; }
 .shepherd .person {
 	display: inline-flex; align-items: stretch; border-radius: 999px; overflow: hidden;
 	background: var(--surface); border: 1px solid var(--line);
@@ -250,12 +257,18 @@
 .shepherd .person .p-wait.on { color: var(--bg); background: var(--text); }
 .shepherd .person .p-bell.on { color: var(--you); background: var(--you-soft); }
 
-.shepherd .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* Column gap 20px so a divider can sit in the middle of it (see below). The clip hides anything past the left edge,
+   so a divider whose group wraps to the start of a line is not drawn; 3px stays visible for focus rings. */
+.shepherd .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; clip-path: inset(-20px -20px -20px -3px); }
 .shepherd .repos, .shepherd .toggles { display: flex; flex-wrap: wrap; gap: 6px; }
 /* Divide the chip groups: repos | approval filters | drafts and dormant. */
-.shepherd #approvals, .shepherd .toggles { padding-left: 10px; border-left: 1px solid var(--line); }
+.shepherd #approvals, .shepherd .toggles { position: relative; }
+.shepherd #approvals::before, .shepherd .toggles::before {
+	content: ''; position: absolute; left: -10px; top: 0; bottom: 0; width: 1px; background: var(--line);
+}
 /* Not taller than the search box, so the sort control does not make the filter row taller. */
-.shepherd #sort button { padding-top: 3px; padding-bottom: 3px; }
+/* Same font as the filter chips beside it; the other segmented controls keep the mono font. */
+.shepherd #sort button { padding-top: 3px; padding-bottom: 3px; font-family: var(--font); font-size: 12.5px; }
 .shepherd .chip-btn {
 	display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 8px; cursor: pointer;
 	border: 1px solid var(--line); background: var(--surface); color: var(--text-2); font-size: 12.5px;
@@ -295,6 +308,9 @@
 	background: var(--bg);
 }
 .shepherd .grid-head i { margin-right: 4px; opacity: .8; }
+/* The first heading starts at the cards' left edge, in line with the filter chips; the others stay over their columns. */
+.shepherd .grid-head > :first-child { margin-left: -18px; }
+.shepherd .grid-head > :last-child { white-space: nowrap; }
 .shepherd .right { text-align: right; justify-content: flex-end; }
 
 .shepherd #groups { display: flex; flex-direction: column; gap: 8px; }
@@ -490,8 +506,9 @@
 .shepherd .size .del { color: var(--bad); }
 
 /* Updated */
-.shepherd .c-upd { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
-.shepherd .upd-time { font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+/* Left-aligned like the other columns; the refresh button that shows on hover follows the time. */
+.shepherd .c-upd { display: flex; align-items: center; gap: 6px; }
+.shepherd .upd-time { white-space: nowrap; font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .shepherd .row-refresh {
 	border: 0; background: transparent; cursor: pointer; color: var(--text-3); width: 22px; height: 22px; border-radius: 6px;
 	display: grid; place-items: center; font-size: 11px; opacity: 0; transition: opacity .15s;
@@ -565,7 +582,7 @@
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1180px) {
-	.shepherd { --cols: minmax(0, 1fr) 140px 120px 140px 120px 104px 72px; }
+	.shepherd { --cols: minmax(0, 1fr) 140px 120px 140px 120px 104px 84px; }
 	.shepherd .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
@@ -602,13 +619,15 @@
 
 	/* Search and a Filters button share one line; the chip groups open beneath it. */
 	.shepherd .filters { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
-	.shepherd .filter-row { display: contents; }
-	.shepherd .search { order: 0; flex: 1 1 0; min-width: 0; height: 36px; margin-left: 0; }
+	.shepherd .filter-top, .shepherd .filter-row { display: contents; }
+	.shepherd .search, .shepherd .filter-top .search { order: 0; flex: 1 1 0; min-width: 0; height: 36px; margin-left: 0; }
 	.shepherd .search input { font-size: 16px; } /* 16px keeps iOS from zooming on focus. */
 	.shepherd .filters-btn { display: inline-flex; order: 1; }
 	.shepherd .people { order: 2; flex-basis: 100%; padding-top: 4px; }
 	.shepherd #repos { order: 3; flex-basis: 100%; }
 	.shepherd #approvals, .shepherd .toggles, .shepherd #sort { order: 4; padding-left: 0; border-left: 0; }
+	.shepherd #sort { margin-left: 0; }
+	.shepherd #approvals::before, .shepherd .toggles::before { display: none; }
 	.shepherd .filters:not(.open) .people, .shepherd .filters:not(.open) .repos, .shepherd .filters:not(.open) .toggles, .shepherd .filters:not(.open) #sort { display: none; }
 }
 
