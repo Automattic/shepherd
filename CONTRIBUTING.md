@@ -22,7 +22,7 @@ Run `bun run check` and `bun test` before you open a pull request.
 | `src/contract.ts` | Checks the cases in `contract/cases/` and shapes each one with `createPrService()`, for `dist/contract/` |
 | `contract/cases/` | One JSON file for each invented PR: the `data` of a batch detail query response (`pr0`, `dn0`, `up0`). The input of the contract fixtures |
 | `src/api-version.ts` | The client's check of the `apiVersion` that `/api/config` sends |
-| `src/config.ts` | Loads and checks `config.json`; `problems()` uses the settings schema |
+| `src/config.ts` | Finds, loads and checks `config/config.json`; `problems()` uses the settings schema |
 | `src/settings-schema.ts` | The settings schema: the one set of rules for `config.json` and `PUT /api/settings`, written to `dist/settings.schema.json` |
 | `src/schema.ts` | A small validator for the JSON Schema subset that the settings schema uses |
 | `src/settings.ts` | The settings model: `config.json` to personal and deployment settings, field metadata, and the checks of `PUT /api/settings` |
@@ -31,7 +31,10 @@ Run `bun run check` and `bun test` before you open a pull request.
 | `src/settings-transfer.ts` | The settings file of the panel's Export and Import, and how an import fits it to another server |
 | `src/review-bot.ts` | Which login is the AI-review bot of a PR: the host's `botsByOwner` entry for the owner, or the host's `bot` |
 | `src/linear.ts` | The pattern for Linear ticket keys, with each key matched as plain text |
-| `src/gh.ts` | Runs `gh api` (GraphQL, plus REST GETs) with per-host concurrency caps and optional proxychains |
+| `src/gh.ts` | Runs `gh api` (GraphQL, plus REST GETs) with per-host concurrency caps and an optional proxy for each host |
+| `src/proxy.ts` | Checks a host's `proxy` URL, and gives a loopback proxy the name of the Docker host |
+| `Dockerfile`, `docker-entrypoint.sh` | The Docker image and its entrypoint, which stores the `gh` logins that it gets on standard input |
+| `bin/docker-run.sh` | Builds the image and starts the container, with the `gh` logins of this computer |
 | `src/prs.ts` | The follow-up query, shaping of the list, detail and follow-up data (AI-review findings, Linear keys, participants), caches, and the batched fetching of details (`getDetails()`, `prefetchDetails()`) |
 | `src/mcp.ts` | The MCP endpoint and its tools |
 | `src/waiting.ts` | What "waiting on" means, shared by the dashboard and the MCP tools |

@@ -1,4 +1,4 @@
-# Local config: holds your team's logins. Copy config.example.json to start.
+# Local config: holds your team's logins. Copy config.example.json to config/config.json to start.
 config.json
 
 # Dependencies and Bun/Node output

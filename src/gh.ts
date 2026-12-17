@@ -1,7 +1,9 @@
 // Runs GraphQL queries and REST GETs through the `gh` CLI, which owns authentication.
-// Hosts with a `proxychains` config (e.g. a GitHub Enterprise behind a SOCKS proxy) go through it.
+// A host with a `proxy` (e.g. a GitHub Enterprise behind a SOCKS proxy) goes through it. So does a host with a
+// `proxychains` config, which works only on macOS.
 
 import { expandHome } from './config.ts';
+import { proxyUrl } from './proxy.ts';
 import type { Config, RateLimit } from './types.ts';
 
 const TIMEOUT_MS = 45_000;
@@ -44,14 +46,22 @@ export interface GhRunner {
  * gh sends GH_TOKEN and GITHUB_TOKEN to github.com and also to `github.localhost` and `*.ghe.com` (over plain HTTP for
  * github.localhost), so those tokens go only to github.com. A host that the settings panel adds can then never receive them.
  * Other hosts use gh's stored login for that host, or GH_ENTERPRISE_TOKEN (the panel locks host names when that is set).
+ * `proxy` is the host's `proxy` from config.json. gh then uses it for this call only, whatever proxy the server inherited:
+ * Go reads HTTPS_PROXY before https_proxy, and skips the proxy for a host in NO_PROXY, so those two go.
  */
-export function ghEnv(hostname: string, base: Record<string, string | undefined> = process.env): Record<string, string | undefined> {
+export function ghEnv(hostname: string, base: Record<string, string | undefined> = process.env, proxy?: string): Record<string, string | undefined> {
 	const env: Record<string, string | undefined> = { ...base, GH_PROMPT_DISABLED: '1', NO_COLOR: '1' };
 	delete env.GH_HOST;
 	delete env.GH_ENTERPRISE_TOKEN_HOST;
 	if (hostname.toLowerCase() !== 'github.com') {
 		delete env.GH_TOKEN;
 		delete env.GITHUB_TOKEN;
+	}
+	if (proxy) {
+		env.HTTPS_PROXY = proxyUrl(proxy, base.SHEPHERD_PROXY_LOOPBACK);
+		delete env.https_proxy;
+		delete env.NO_PROXY;
+		delete env.no_proxy;
 	}
 	return env;
 }
@@ -67,10 +77,11 @@ export function createGh(config: Config): GhRunner {
 		const host = config.hosts[hostKey];
 		if (!host) throw new Error(`Unknown host "${hostKey}"`);
 		const ghArgs = ['gh', 'api', ...args, '--hostname', host.hostname];
-		const cmd = host.proxychains ? ['proxychains4', '-q', '-f', expandHome(host.proxychains), ...ghArgs] : ghArgs;
+		// `proxy` wins: with both set, one config.json also works on Linux, where proxychains cannot redirect gh.
+		const cmd = host.proxychains && !host.proxy ? ['proxychains4', '-q', '-f', expandHome(host.proxychains), ...ghArgs] : ghArgs;
 
 		const proc = Bun.spawn(cmd, {
-			env: ghEnv(host.hostname),
+			env: ghEnv(host.hostname, process.env, host.proxy),
 			stdin: stdin === undefined ? 'ignore' : new Blob([stdin]),
 			stdout: 'pipe',
 			stderr: 'pipe',

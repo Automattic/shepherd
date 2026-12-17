@@ -1,8 +1,10 @@
-// Loads and checks config.json (or the file named by SHEPHERD_CONFIG).
+// Loads and checks config/config.json (or the file named by SHEPHERD_CONFIG).
 
+import { realpath } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { resolveFeatures, type Features } from './features.ts';
+import { isProxyUrl } from './proxy.ts';
 import { fromPointer, validate } from './schema.ts';
 import { documentFromConfig } from './settings.ts';
 import { SETTINGS_SCHEMA } from './settings-schema.ts';
@@ -29,9 +31,20 @@ function configPath(segments: string[]): string[] {
 	return (key === 'reviewTeams' || key === 'anyRepo') && host !== undefined ? ['hosts', host, key, ...rest] : segments;
 }
 
+/** The settings document has no `proxy` (the API never sends the URL), so the schema cannot check it. */
+function proxyProblems(c: Partial<Config>): string[] {
+	const hosts: unknown = c.hosts;
+	if (typeof hosts !== 'object' || hosts === null) return [];
+	return Object.entries(hosts as Record<string, unknown>).flatMap(([key, h]) => {
+		const proxy = typeof h === 'object' && h !== null ? (h as { proxy?: unknown }).proxy : undefined;
+		if (proxy === undefined || isProxyUrl(proxy)) return [];
+		return [`hosts.${key}.proxy must be a proxy URL that starts with http://, https://, socks5:// or socks5h://, such as socks5://127.0.0.1:8080, or no such field`];
+	});
+}
+
 /**
  * Checks a parsed config and returns a list of problems. The rules are the settings schema
- * (src/settings-schema.ts).
+ * (src/settings-schema.ts), plus the check of each host's `proxy`.
  */
 export function problems(c: Partial<Config>): string[] {
 	const doc = documentFromConfig(c);
@@ -45,7 +58,7 @@ export function problems(c: Partial<Config>): string[] {
 		return e.message;
 	});
 	// A message can come from more than one check (an item with neither id nor name, for example).
-	return [...new Set(out)];
+	return [...new Set([...out, ...proxyProblems(c)])];
 }
 
 /** Valid but likely unintended settings. They are printed at startup and don't stop the server. */
@@ -54,6 +67,7 @@ export function warnings(c: Config): string[] {
 	for (const [key, h] of Object.entries(c.hosts)) {
 		// problems() already checked that each value is a number of MIN_ROW_REFRESH_MS or more.
 		const { rowRefreshFloorMs: floor, rowRefreshLowBudgetMs: low } = h;
+		if (h.proxy && h.proxychains) out.push(`hosts.${key} has proxy and proxychains; gh uses proxy, and proxychains is not used`);
 		if (floor !== undefined && low !== undefined && low < floor) {
 			out.push(`hosts.${key}.rowRefreshLowBudgetMs (${low}) is less than rowRefreshFloorMs (${floor}); when the budget is low, the page uses the floor`);
 		}
@@ -88,13 +102,29 @@ export function warnings(c: Config): string[] {
 	return out;
 }
 
+/**
+ * The path of the config file: the file that SHEPHERD_CONFIG names, or else config/config.json. The file is in a folder
+ * of its own so that a container can mount the folder, and the server on this computer and the container use one file.
+ * A config.json in the project folder, from before that folder, is read only when config/config.json does not exist;
+ * `unused` is that file when both exist and it is not a link to the same file.
+ */
+export async function configFile(root: string = ROOT, named: string | undefined = process.env.SHEPHERD_CONFIG): Promise<{ file: string; unused?: string }> {
+	if (named) return { file: resolve(root, named) };
+	const file = join(root, 'config', 'config.json');
+	const old = join(root, 'config.json');
+	const [real, realOld] = await Promise.all([realpath(file).catch(() => null), realpath(old).catch(() => null)]);
+	if (real === null) return { file: realOld === null ? file : old };
+	return realOld === null || realOld === real ? { file } : { file, unused: old };
+}
+
 /** The config file, its text and its config. A broken file stops the process: startup is the only place that exits. */
 export async function loadConfig(): Promise<{ file: string; text: string; config: Config }> {
-	const file = join(ROOT, process.env.SHEPHERD_CONFIG || 'config.json');
+	const { file, unused } = await configFile();
 	const f = Bun.file(file);
 	if (!(await f.exists())) {
-		fail(`No config found at ${file}.\nCopy the example and fill in your team:\n\n  cp config.example.json config.json\n`);
+		fail(`No config found at ${file}.\nCopy the example and fill in your team:\n\n  mkdir -p config && cp config.example.json config/config.json\n`);
 	}
+	if (unused) console.warn(`The server reads ${file}. It does not read ${unused}; move its settings, then delete it.`);
 	const text = await f.text();
 	let parsed: Partial<Config>;
 	try {

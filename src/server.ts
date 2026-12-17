@@ -194,7 +194,7 @@ async function serveStatic(pathname: string): Promise<Response> {
 }
 
 const server = Bun.serve({
-	hostname: '127.0.0.1',
+	hostname: process.env.SHEPHERD_BIND_ADDRESS || '127.0.0.1',
 	port,
 	idleTimeout: 120, // detail calls through the proxy can take a while
 	async fetch(req) {

@@ -25,7 +25,12 @@ export type PushPolicy = 'review-only' | 'stacked-pr' | 'push';
 export interface HostConfig {
 	hostname: string;
 	label: string;
-	/** Path to a proxychains config, for hosts reachable only through a SOCKS proxy. */
+	/**
+	 * The URL of a proxy for the `gh` calls to this host only, such as `socks5://127.0.0.1:8080`, for a host that is
+	 * reachable only through a proxy. It works on macOS and on Linux (also in Docker).
+	 */
+	proxy?: string;
+	/** Path to a proxychains config, for the same purpose. It works only on macOS; `proxy` wins when both are set. */
 	proxychains?: string;
 	/** Cap on parallel `gh` processes for this host. */
 	concurrency?: number;
@@ -177,7 +182,7 @@ export interface PersonalSettings {
 
 /** The settings of the server. The page shows them; a host marks them not editable. */
 export interface DeploymentSettings {
-	/** `proxied`: the host goes through proxychains (set in config.json; the path is never sent). */
+	/** `proxied`: the host goes through a proxy (`proxy` or `proxychains` in config.json; the URL and the path are never sent). */
 	hosts: Record<string, Pick<HostConfig, 'hostname' | 'label' | 'bot' | 'botsByOwner' | 'concurrency' | 'rowRefreshFloorMs' | 'rowRefreshLowBudgetMs' | 'defaultOrgs'> & { proxied?: boolean }>;
 	refresh: RefreshMode;
 	aiReviewLabel: string;

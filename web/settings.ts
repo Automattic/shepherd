@@ -326,7 +326,7 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 		const fileOnly = [
 			h.concurrency !== undefined ? `up to ${esc(h.concurrency)} gh processes` : '',
 			h.rowRefreshFloorMs ? `rows refresh at most every ${esc(Math.round(h.rowRefreshFloorMs / 1000))}s` : '',
-			h.proxied ? 'goes through proxychains' : '',
+			h.proxied ? 'goes through a proxy' : '',
 			h.defaultOrgs?.length ? `default orgs for any repo: ${esc(h.defaultOrgs.join(', '))}` : '',
 		].filter(Boolean);
 		return `<div class="s-card s-host" data-field="${esc(base)}">

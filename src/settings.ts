@@ -49,7 +49,7 @@ export function documentFromConfig(c: Partial<Config>): SettingsDocument {
 				own(hosts, key, h);
 				continue;
 			}
-			const { reviewTeams: teams, anyRepo: scope, proxychains: _proxychains, ...rest } = h;
+			const { reviewTeams: teams, anyRepo: scope, proxy: _proxy, proxychains: _proxychains, ...rest } = h;
 			own(hosts, key, rest);
 			if (teams !== undefined) own(reviewTeams, key, teams);
 			if (scope !== undefined) own(anyRepo, key, scope);
@@ -89,7 +89,7 @@ export function settingsFromConfig(source: Config): SettingsDocument {
 					label: h.label,
 					bot: h.bot,
 					...(h.botsByOwner !== undefined ? { botsByOwner: h.botsByOwner } : {}),
-					...(h.proxychains ? { proxied: true } : {}),
+					...(h.proxy || h.proxychains ? { proxied: true } : {}),
 					...(h.concurrency !== undefined ? { concurrency: h.concurrency } : {}),
 					...(h.rowRefreshFloorMs !== undefined ? { rowRefreshFloorMs: h.rowRefreshFloorMs } : {}),
 					...(h.rowRefreshLowBudgetMs !== undefined ? { rowRefreshLowBudgetMs: h.rowRefreshLowBudgetMs } : {}),
@@ -107,7 +107,7 @@ export function settingsFromConfig(source: Config): SettingsDocument {
 
 /**
  * The parsed config.json with the personal settings put in. Every other key stays as it was on disk,
- * including the keys that the API never sends (`proxychains`, `port`, `herdr`).
+ * including the keys that the API never sends (`proxy`, `proxychains`, `port`, `herdr`).
  */
 export function mergePersonal(onDisk: Record<string, unknown>, personal: PersonalSettings): Record<string, unknown> {
 	const out: Record<string, unknown> = { ...onDisk, me: personal.me, team: personal.team, repos: personal.repos };
@@ -133,7 +133,7 @@ export function mergePersonal(onDisk: Record<string, unknown>, personal: Persona
 /**
  * The parsed config.json with the hosts of a settings request: hosts that the request does not have are removed, new ones
  * are added, and each host takes `hostname`, `label`, `bot` and `botsByOwner` from the request. The other fields of a host
- * (`proxychains`, `concurrency`, the refresh floors, `reviewTeams`) stay as they are on disk.
+ * (`proxy`, `proxychains`, `concurrency`, the refresh floors, `reviewTeams`) stay as they are on disk.
  */
 export function mergeHosts(onDisk: Record<string, unknown>, hosts: DeploymentSettings['hosts']): Record<string, unknown> {
 	const before = isObject(onDisk.hosts) ? onDisk.hosts : {};
