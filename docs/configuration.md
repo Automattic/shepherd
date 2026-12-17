@@ -1,13 +1,13 @@
 # Configuration
 
-`config.json` is local and gitignored; `config.example.json` is the template. To use another file, set `SHEPHERD_CONFIG` to its path relative to the project folder. The server checks the config at startup and lists every problem it finds.
+`config/config.json` is local and gitignored; `config.example.json` is the template. The file has a folder of its own so that a container can mount the folder: `bun run start` and `./bin/docker-run.sh` then use one file. A `config.json` in the project folder, from before that folder, is read only when `config/config.json` does not exist. To use another file, set `SHEPHERD_CONFIG` to its path from the project folder, or to a full path. The server checks the config at startup and lists every problem it finds.
 
 | Key | Purpose |
 | --- | --- |
 | `port` | Port to listen on. `PORT` in the environment wins. Defaults to `5050`. |
 | `me` | The `id` of the team member the dashboard treats as "you". |
 | `team[]` | `id`, `name`, `short` (the label on screen), and `logins`: one login per host key, for example `{ "github": "octocat", "work": "ocat" }`. Optional `pushPolicy`: how this person wants to receive changes on their PRs (`review-only`, `stacked-pr` or `push`; see [Push policies](push-policy.md)). |
-| `hosts.<key>` | `hostname`, `label`, `concurrency` (the cap on parallel `gh` processes, default 4), `bot` (the AI-review bot's login, or `null`; see [AI-review bots](#ai-review-bots)), optional `botsByOwner` (another bot for the repos of some orgs; same section), optional `proxychains` (a proxychains config path; see [GitHub Enterprise and proxies](github-enterprise.md)), optional `reviewTeams` (see [Review teams](review-teams.md)), optional `anyRepo` (find the team's PRs in any repo of some orgs) and `defaultOrgs` (the orgs a host with no listed repos searches; see [PRs in any repo](#prs-in-any-repo)), and optional `rowRefreshFloorMs` and `rowRefreshLowBudgetMs` (see [Refresh rules](#refresh-rules)). |
+| `hosts.<key>` | `hostname`, `label`, `concurrency` (the cap on parallel `gh` processes, default 4), `bot` (the AI-review bot's login, or `null`; see [AI-review bots](#ai-review-bots)), optional `botsByOwner` (another bot for the repos of some orgs; same section), optional `proxy` (the URL of a proxy for the `gh` calls to this host only, such as `socks5://127.0.0.1:8080`) and `proxychains` (a proxychains config path, on macOS only; for both, see [GitHub Enterprise and proxies](github-enterprise.md#proxies)), optional `reviewTeams` (see [Review teams](review-teams.md)), optional `anyRepo` (find the team's PRs in any repo of some orgs) and `defaultOrgs` (the orgs a host with no listed repos searches; see [PRs in any repo](#prs-in-any-repo)), and optional `rowRefreshFloorMs` and `rowRefreshLowBudgetMs` (see [Refresh rules](#refresh-rules)). |
 | `repos[]` | Can be empty: a host with no listed repos searches its `defaultOrgs` (see [PRs in any repo](#prs-in-any-repo)). Each repo has `host` (a key from `hosts`), `owner`, `name`, and `short` (the label on screen). Optional `maxBaseAgeHours`: flag PRs whose base is older than this many hours. Optional `allAuthors`: `true` lists every open PR in the repo, including PRs by people outside `team` (see [PRs from outside the team](#prs-from-outside-the-team)). Optional `pushPolicy` and `pushPolicyByAuthor` (keyed by team `id` or login): how authors in this repo want to receive changes (see [Push policies](push-policy.md)). |
 | `linear` | Optional. `workspace` (the slug in Linear URLs) and `keys` (team prefixes to find in titles and branch names). Use `null` to turn ticket links off. |
 | `aiReviewLabel` | Optional. The name shown for the AI-review column and tile. Defaults to `AI review`. |
@@ -17,7 +17,7 @@
 | `limits` | Optional. Cost limits that the server enforces: `maxPeople`, `maxRepos`, `maxOrgs`, `maxBells` and `requestBudget`. See [Cost limits](#cost-limits). |
 | `ignoreParticipants` | Logins to leave out of Participants. Use it for bots and service accounts that appear as ordinary users. Logins ending in `[bot]` or `-bot` are always left out, and so is any actor that GitHub types as a `Bot` (a GitHub App such as `github-actions` has neither suffix), in Participants and in follow-ups. An approval from one of these logins does not count for the [no approval](dashboard.md#no-approval) label. |
 
-The server binds to `127.0.0.1` only. The MCP endpoint refuses browser requests from other origins.
+The server binds to `127.0.0.1` by default. The Docker image sets `SHEPHERD_BIND_ADDRESS=0.0.0.0` so Docker can forward the published port to the server. It also sets `SHEPHERD_PROXY_LOOPBACK`; see [Proxies in Docker](github-enterprise.md#in-docker). The MCP endpoint refuses browser requests from other origins.
 
 ## Settings in the dashboard
 
@@ -27,7 +27,7 @@ The gear button opens the settings panel. It edits `config.json` through `GET` a
 | --- | --- | --- |
 | Personal | `team` and each person's `logins`, `repos` (with `allAuthors`, `maxBaseAgeHours`, `pushPolicy` and `pushPolicyByAuthor`), where each host finds PRs (`hosts.<key>.anyRepo`), the review teams (`hosts.<key>.reviewTeams`), `linear` and `features` | You, in the panel or in `config.json` |
 | Hosts | Each host's `hostname`, `label`, `bot` and `botsByOwner`; adding and removing hosts | You, in the panel's Server section or in `config.json` |
-| Deployment | The other host fields (`concurrency`, `proxychains`, `rowRefreshFloorMs`, `rowRefreshLowBudgetMs`, `defaultOrgs`), `port`, `herdr`, `refresh`, `aiReviewLabel`, `ignoreParticipants`, `limits`, and the token | The person who runs the server, in `config.json` |
+| Deployment | The other host fields (`concurrency`, `proxy`, `proxychains`, `rowRefreshFloorMs`, `rowRefreshLowBudgetMs`, `defaultOrgs`), `port`, `herdr`, `refresh`, `aiReviewLabel`, `ignoreParticipants`, `limits`, and the token | The person who runs the server, in `config.json` |
 
 The panel lists its sections on the left: You, People, Repos, Review teams, Linear, Features and Server. It shows one section at a time. People and repos are rows with their logins and push policy; click a row to edit it. The Server section edits the GitHub hosts and their AI-review bots, and shows the other server settings. When a save is refused, the panel opens the section and the row of the first refused field, and the list of sections shows how many fields to fix in each one. On a narrow screen, the sections are tabs above the panel.
 
@@ -37,7 +37,7 @@ Each field in the settings has an `editable` flag. The panel shows a field that 
 
 Push policies are personal settings too. In the panel you can set the `pushPolicy` of anyone on your team, a repo's default `pushPolicy`, and a repo's `pushPolicyByAuthor` entries (add an author by team id or login). They record how each person wants to receive changes, so set them to what that person asked for.
 
-A save writes a new `config.json` (a temp file with the same permissions, then a rename), so the old file stays when a write fails. When `config.json` is a symlink, the save writes to the file it points to. It keeps the keys that the panel does not show, such as `port`, and each kept host's `proxychains`, `concurrency` and refresh floors (removing a host, or giving a new host another key, removes them for that host), but it writes the file again with two-space indents. The server applies a save at once, without a restart.
+A save writes a new `config.json` (a temp file with the same permissions, then a rename), so the old file stays when a write fails. When `config.json` is a symlink, the save writes to the file it points to. It keeps the keys that the panel does not show, such as `port`, and each kept host's `proxy`, `proxychains`, `concurrency` and refresh floors (removing a host, or giving a new host another key, removes them for that host), but it writes the file again with two-space indents. The server applies a save at once, without a restart.
 
 The server also reads `config.json` again when it changes on disk, at most once a second, on the next API or MCP request. A change to a personal setting or to `hosts` applies without a restart. A change to another deployment setting applies only after a restart; until then, the panel says so. When the file on disk has a problem, the server keeps the last good settings and the panel lists the problems. At startup, a file with a problem still stops the server.
 
