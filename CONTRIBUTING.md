@@ -35,6 +35,7 @@ Run `bun run check` and `bun test` before you open a pull request.
 | `src/proxy.ts` | Checks a host's `proxy` URL, and gives a loopback proxy the name of the Docker host |
 | `Dockerfile`, `docker-entrypoint.sh` | The Docker image and its entrypoint, which stores the `gh` logins that it gets on standard input |
 | `bin/docker-run.sh` | Builds the image and starts the container, with the `gh` logins of this computer |
+| `bin/shepherd-service.sh`, `bin/com.automattic.shepherd.plist` | The macOS service: the script installs the LaunchAgent from the template, and is also the command that the LaunchAgent runs (waits for Docker, runs `bin/docker-run.sh`, stops the container when launchd stops the service) |
 | `src/prs.ts` | The follow-up query, shaping of the list, detail and follow-up data (AI-review findings, Linear keys, participants), caches, and the batched fetching of details (`getDetails()`, `prefetchDetails()`) |
 | `src/mcp.ts` | The MCP endpoint and its tools |
 | `src/waiting.ts` | What "waiting on" means, shared by the dashboard and the MCP tools |

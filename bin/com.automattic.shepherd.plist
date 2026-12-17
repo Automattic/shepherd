@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+	The LaunchAgent that runs Shepherd in Docker as a service of your macOS login.
+	`./bin/shepherd-service.sh install` copies this file to ~/Library/LaunchAgents and replaces each
+	/path/to value, and PATH, with the values of your computer.
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.automattic.shepherd</string>
+
+	<!-- `shepherd-service.sh run` waits for Docker, then runs ./bin/docker-run.sh. -->
+	<key>ProgramArguments</key>
+	<array>
+		<string>/path/to/shepherd/bin/shepherd-service.sh</string>
+		<string>run</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>/path/to/shepherd</string>
+
+	<!-- launchd gives a service a short PATH, without the folders of Homebrew and Docker. -->
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+	</dict>
+
+	<!-- Start at login, and start again when the script stops, at most every 30 seconds. -->
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>ThrottleInterval</key>
+	<integer>30</integer>
+
+	<!-- The time that the script has to stop the container before launchd kills the script. -->
+	<key>ExitTimeOut</key>
+	<integer>30</integer>
+
+	<key>StandardOutPath</key>
+	<string>/path/to/Library/Logs/shepherd.log</string>
+	<key>StandardErrorPath</key>
+	<string>/path/to/Library/Logs/shepherd.log</string>
+</dict>
+</plist>

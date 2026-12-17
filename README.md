@@ -132,6 +132,33 @@ Without `PORT`, the script uses the `port` key in `config/config.json`, or 5050 
 
 The container has the name `shepherd`. `docker stop shepherd` stops it. While it runs, a second `./bin/docker-run.sh` stops with a name conflict.
 
+### Run as a service on macOS
+
+To start Shepherd at each login, and to start it again when it stops, install it as a LaunchAgent:
+
+```sh
+./bin/shepherd-service.sh install
+```
+
+The LaunchAgent `com.automattic.shepherd` runs `./bin/docker-run.sh` from this folder, so do not move the folder; after a move, run `install` again. At login it waits until Docker runs. Stop a container that you started with `./bin/docker-run.sh` before you install.
+
+| Command | What it does |
+| --- | --- |
+| `./bin/shepherd-service.sh install` | Writes `~/Library/LaunchAgents/com.automattic.shepherd.plist` from [the template](bin/com.automattic.shepherd.plist) and starts the service. |
+| `./bin/shepherd-service.sh restart` | Stops and starts the service. Do this after a `gh` token changes, or after you add a host. A change to the code also needs it. |
+| `./bin/shepherd-service.sh status` | Shows the state of the LaunchAgent and of the container. |
+| `./bin/shepherd-service.sh uninstall` | Stops the service and the container, and removes the LaunchAgent. |
+
+The output of the service is in `~/Library/Logs/shepherd.log`. When the container stops, also after `docker stop shepherd`, launchd starts it again within 30 seconds. To stop Shepherd, use `uninstall`.
+
+launchd does not read your shell profile. `install` keeps `PORT` and `SHEPHERD_TOKEN` for the service when they are set, and the folders of `docker` and `gh` from your `PATH`:
+
+```sh
+PORT=5051 ./bin/shepherd-service.sh install
+```
+
+With `SHEPHERD_TOKEN`, the token is in the LaunchAgent file, and the server prints it in the dashboard link in the log. Only you can read the two files.
+
 ## Configuration
 
 `config/config.json` is local and gitignored; `config.example.json` is the template. The keys you need to start:
