@@ -273,6 +273,7 @@
 	display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 8px; cursor: pointer;
 	border: 1px solid var(--line); background: var(--surface); color: var(--text-2); font-size: 12.5px;
 }
+.shepherd .chip-btn[data-label-repo] { max-width: 100%; overflow-wrap: anywhere; text-align: left; }
 .shepherd .chip-btn:hover { color: var(--text); border-color: var(--line-strong); }
 .shepherd .chip-btn.on { background: var(--text); color: var(--bg); border-color: var(--text); }
 .shepherd .chip-btn .count { font-family: var(--mono); font-size: 11px; opacity: .7; }
@@ -718,6 +719,7 @@
 	box-sizing: border-box; width: 100%; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 8px;
 	background: var(--surface); color: var(--text); font: inherit; font-size: 13px;
 }
+.shepherd textarea.s-input { height: 62px; padding: 8px 10px; resize: vertical; line-height: 1.5; }
 .shepherd .s-input:focus-visible, .shepherd .s-select:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
 .shepherd .s-input[readonly] { background: var(--surface-2); color: var(--text-2); }
 .shepherd dialog.settings :disabled { opacity: .55; cursor: not-allowed; }

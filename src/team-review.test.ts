@@ -190,6 +190,7 @@ describe('MCP tools with review teams', () => {
 			reviews: [{ login: 'alice', state: 'CHANGES_REQUESTED', submittedAt: now }],
 			lastActivity: { login: 'alice', at: now, kind: 'review' },
 		}),
+		9: pr({ number: 9, updatedAt: now, author: { login: 'outside', name: null }, requested: nobody }),
 	};
 	// 6: an outsider's PR that requests the review team but has been idle past the 60-day dormant cut-off. 7: the team's, idle, no team request.
 	const idleLights = [
@@ -241,6 +242,14 @@ describe('MCP tools with review teams', () => {
 		const text = result.content[0]!.text;
 		return result.isError ? { error: text } : JSON.parse(text);
 	}
+
+	test('list_prs includes label matches by outside authors and can show just the matches', async () => {
+		const extra = { ...light(9, 'outside', { authoredByTeam: false, teamRequested: false }), matchesRepoLabels: true };
+		const h = handler(undefined, { extra: [extra] });
+		expect(numbers((await call(h, 'list_prs')).pullRequests)).toEqual([1, 3, 9]);
+		expect(numbers((await call(h, 'list_prs', { repo: 'app', matches_repo_labels: true })).pullRequests)).toEqual([9]);
+		expect((await call(h, 'review_queue')).pullRequests.some((p: { number: number }) => p.number === 9)).toBe(false);
+	});
 
 	test('list_prs marks which requested teams are review teams', async () => {
 		const out = await call(handler(['example-org/reviewers']), 'list_prs');

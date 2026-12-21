@@ -114,7 +114,7 @@ claude mcp list
 | `me` | The `id` of the team member the dashboard treats as "you". |
 | `team[]` | `id`, `name`, `short` (the label on screen), and `logins`: one login per host key. |
 | `hosts.<key>` | Each GitHub host: `hostname`, `label`, and `bot` (the AI-review bot's login, or `null`). |
-| `repos[]` | `host` (a key from `hosts`), `owner`, `name`, and `short` (the label on screen). To find the team's PRs in any repo of some orgs, see [PRs in any repo](docs/configuration.md#prs-in-any-repo). |
+| `repos[]` | `host` (a key from `hosts`), `owner`, `name`, and `short` (the label on screen). Add [GitHub labels](docs/configuration.md#github-labels) to track matching PRs by any author. To find the team's PRs in any repo of some orgs, see [PRs in any repo](docs/configuration.md#prs-in-any-repo). |
 | `linear` | Optional. Your Linear workspace and team keys, for ticket links. |
 
 The server binds to `127.0.0.1` only. On a shared machine, set `SHEPHERD_TOKEN` to lock `/mcp` and `/api/*`; see [Token](docs/configuration.md#token-optional).
@@ -154,7 +154,7 @@ Every key, with defaults, is in [Configuration](docs/configuration.md).
 | Red banner: **Dashboard server could not be reached** | The server stopped. Start it again with `bun run start`. |
 | A row shows a red triangle instead of the refresh icon | That row's last reload failed; hover it to read why. The row keeps its last data and tries again on the next tick. |
 | "Waiting on you" differs from GitHub's review count | Shepherd counts direct review requests, PRs where it's your turn, your PRs with requested changes, and PRs you're assigned to where the author replied after your last post. Requests to a team count only when the team is in the host's `reviewTeams`; other teams show as grey chips. See [What "waiting on" means](docs/dashboard.md#what-waiting-on-means). |
-| A PR you expect is missing | Check the filters, then **Drafts** and **Dormant 60d+**. Only PRs by people in `team`, PRs that request a review from someone whose bell is on or have them as an assignee, and PRs that request one of the `reviewTeams`, are tracked. |
+| A PR you expect is missing | Check the filters, then **Drafts** and **Dormant 60d+**. For PRs outside the team, check the review requests, assignments, bells and `reviewTeams`. You can also [include outside authors by label or repo](docs/configuration.md#prs-from-outside-the-team). |
 | A teammate's avatar shows initials | They have no `github` login in `logins`; avatars come from github.com. |
 | A bot appears in Participants | Add its login to `ignoreParticipants` and restart. |
 | The rate badge in the header turns red | Fewer than 500 github.com points are left this hour. Refreshing slows down by itself and recovers at the reset time shown when you hover the badge. See [How refreshing works](docs/refreshing.md). |

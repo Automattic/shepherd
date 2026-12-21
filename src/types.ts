@@ -75,6 +75,8 @@ export interface RepoConfig {
 	maxBaseAgeHours?: number;
 	/** Optional: list every open PR in this repo, including PRs by people outside `team`. */
 	allAuthors?: boolean;
+	/** Also list open PRs by any author with all these GitHub labels. */
+	labels?: string[];
 	/** Optional: the push policy for PRs in this repo. Combined with the author's, the stricter one wins. */
 	pushPolicy?: PushPolicy;
 	/** Optional: per-author policies in this repo, keyed by team id or login. They win over every other setting. */
@@ -298,6 +300,8 @@ export interface LightPr {
 	authoredByTeam: boolean;
 	/** The PR is in a repo with `allAuthors`, so it is listed whoever wrote it. */
 	inAllAuthorsRepo: boolean;
+	/** The repo's label search found this PR, possibly alongside other searches. */
+	matchesRepoLabels?: boolean;
 	/** Team member ids whose direct review request matched this PR. */
 	requestedFor: string[];
 	/** The PR requests a review from one of the host's `reviewTeams`. */
