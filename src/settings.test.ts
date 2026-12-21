@@ -96,7 +96,7 @@ describe('PUT /api/settings checks', () => {
 	});
 
 	test('repo labels allow spaces and brackets but cannot escape a quoted search term', () => {
-		expect(put((p) => { p.repos[0]!.labels = ['[Feature] Real-time Collaboration', '[Type] Bug']; }).ok).toBe(true);
+		expect(put((p) => { p.repos[0]!.labels = ['[Feature] Dashboard', '[Type] Bug']; }).ok).toBe(true);
 		for (const bad of ['', '   ', 'a" repo:other/app "', 'foo\\', 'a\nb', 42]) {
 			const result = put((p) => { p.repos[0]!.labels = [bad as string]; });
 			expect(errorsOf(result)).toEqual([{ path: '/personal/repos/0/labels/0', code: 'invalid' }]);

@@ -77,7 +77,7 @@ describe('listHost with allAuthors repos', () => {
 });
 
 describe('repo labels', () => {
-	const feature = '[Feature] Real-time Collaboration';
+	const feature = '[Feature] Dashboard';
 	const bug = '[Type] Bug';
 	const app: RepoConfig = { host: 'github', owner: 'example-org', name: 'app', short: 'app', labels: [feature, bug] };
 	const page = (nodes: ReturnType<typeof node>[], total = nodes.length, cursor: string | null = null) => ({

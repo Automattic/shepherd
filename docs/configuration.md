@@ -64,11 +64,11 @@ Use it on repos where the team reviews most outside work. On a busy repo it fill
 3. Save the settings. On the dashboard, select the button with the repo name and labels.
 
 ```text
-[Feature] Real-time Collaboration
+[Feature] Dashboard
 [Type] Bug
 ```
 
-This example finds open PRs that have both labels, regardless of author. For all real-time collaboration PRs, enter only the first line. You can also set `labels` in a `config.json` repo entry.
+This example finds open PRs that have both labels, regardless of author. To find all PRs with the `[Feature] Dashboard` label, enter only the first line. You can also set `labels` in a `config.json` repo entry.
 
 ```json
 {
@@ -76,7 +76,7 @@ This example finds open PRs that have both labels, regardless of author. For all
   "owner": "WordPress",
   "name": "gutenberg",
   "short": "gutenberg",
-  "labels": ["[Feature] Real-time Collaboration", "[Type] Bug"]
+  "labels": ["[Feature] Dashboard", "[Type] Bug"]
 }
 ```
 

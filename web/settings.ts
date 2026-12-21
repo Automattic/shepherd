@@ -286,7 +286,7 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 				${toggleRow(toggle(`${base}/allAuthors`, r.allAuthors === true, 'flag', 'List PRs by everyone'), 'List PRs by everyone', 'Not only the people on your team.', fieldErrors(`${base}/allAuthors`))}
 				${field(
 					'GitHub labels',
-					`<textarea class="s-input" data-path="${base}/labels" data-kind="labels" placeholder="[Feature] Real-time Collaboration&#10;[Type] Bug"${disabled(`${base}/labels`)}>${esc(r.labels?.join('\n'))}</textarea>`,
+					`<textarea class="s-input" data-path="${base}/labels" data-kind="labels" placeholder="[Feature] Dashboard&#10;[Type] Bug"${disabled(`${base}/labels`)}>${esc(r.labels?.join('\n'))}</textarea>`,
 					fieldErrors(`${base}/labels`) + (r.labels ?? []).map((_, j) => fieldErrors(`${base}/labels/${j}`)).join(''),
 					'Enter one label per line. Shepherd adds PRs by any author with all these labels. Select the label button on the dashboard to see only matches.'
 				)}
