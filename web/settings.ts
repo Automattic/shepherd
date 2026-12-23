@@ -257,6 +257,7 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 			<span class="s-row-sub">
 				<span class="s-login"><b>${esc(hostLabel(r.host))}</b></span>
 				${r.allAuthors ? '<span class="s-tag">everyone</span>' : ''}
+				${r.labels?.length ? `<span class="s-tag">${r.labels.length} label${r.labels.length === 1 ? '' : 's'}</span>` : ''}
 				${r.maxBaseAgeHours ? `<span class="s-tag">base &gt; ${esc(r.maxBaseAgeHours)}h</span>` : ''}
 				${overrides ? `<span class="s-tag">${overrides} override${overrides > 1 ? 's' : ''}</span>` : ''}
 			</span>
@@ -283,6 +284,12 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 					${field('Default push policy', policySelect(`${base}/pushPolicy`, r.pushPolicy, 'No default'), fieldErrors(`${base}/pushPolicy`), 'Combined with the author’s policy, the stricter one wins.')}
 				</div>
 				${toggleRow(toggle(`${base}/allAuthors`, r.allAuthors === true, 'flag', 'List PRs by everyone'), 'List PRs by everyone', 'Not only the people on your team.', fieldErrors(`${base}/allAuthors`))}
+				${field(
+					'GitHub labels',
+					`<textarea class="s-input" data-path="${base}/labels" data-kind="labels" placeholder="[Feature] Dashboard&#10;[Type] Bug"${disabled(`${base}/labels`)}>${esc(r.labels?.join('\n'))}</textarea>`,
+					fieldErrors(`${base}/labels`) + (r.labels ?? []).map((_, j) => fieldErrors(`${base}/labels/${j}`)).join(''),
+					'Enter one label per line. Shepherd adds PRs by any author with all these labels. Select the label button on the dashboard to see only matches.'
+				)}
 				<div class="s-overrides" data-field="${base}/pushPolicyByAuthor">
 					<div class="s-overrides-head"><strong>Per-author overrides</strong><span class="s-hint">They win over the person’s and the repo’s policy, in this repo only.</span></div>
 					${Object.entries(byAuthor)
@@ -689,12 +696,15 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 
 	dialog.addEventListener('input', (e) => {
 		const el = e.target;
-		if (!draft || !(el instanceof HTMLInputElement || el instanceof HTMLSelectElement) || !el.dataset.path) return;
+		if (!draft || !(el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement) || !el.dataset.path) return;
 		const kind = el.dataset.kind;
 		const raw = el instanceof HTMLInputElement && el.type === 'checkbox' ? el.checked : el.value;
 		let value: unknown = raw;
 		if (kind === 'list') value = list(String(raw));
-		else if (kind === 'number') value = String(raw).trim() === '' ? undefined : Number(raw);
+		else if (kind === 'labels') {
+			const labels = String(raw).split('\n').map((s) => s.trim()).filter(Boolean);
+			value = labels.length ? [...new Set(labels)] : undefined;
+		} else if (kind === 'number') value = String(raw).trim() === '' ? undefined : Number(raw);
 		else if (kind === 'optional') value = raw === '' ? undefined : raw;
 		// A bot field left empty is no bot.
 		else if (kind === 'nullable') value = String(raw).trim() === '' ? null : String(raw).trim();

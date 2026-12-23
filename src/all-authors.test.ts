@@ -1,4 +1,4 @@
-// Repos with `allAuthors`: every open PR is listed, not only the team's. Run with `bun test`.
+// Open PRs by anyone in a repo, with or without a label search. Run with `bun test`.
 
 import { describe, expect, test } from 'bun:test';
 import type { GhRunner } from './gh.ts';
@@ -20,7 +20,7 @@ const node = (repo: string, number: number, author: string) => ({
 	repository: { name: repo, owner: { login: 'example-org' } },
 });
 
-function service(repos: RepoConfig[]) {
+function service(repos: RepoConfig[], page?: (q: string, after: unknown) => unknown) {
 	const queries: string[] = [];
 	const gh: GhRunner = {
 		rate: {},
@@ -28,6 +28,7 @@ function service(repos: RepoConfig[]) {
 		query: async <T>(_host: string, _q: string, vars?: Record<string, unknown>) => {
 			const q = String(vars?.q);
 			queries.push(q);
+			if (page) return { search: page(q, vars?.after) } as T;
 			// The open repo has a PR by the team and one by an outsider; the team-only repo has one by the team.
 			const nodes = q.includes('author:')
 				? [node('app', 1, 'alice')]
@@ -72,5 +73,59 @@ describe('listHost with allAuthors repos', () => {
 		const { prs, queries } = service([open]);
 		await prs.listHost('github', []);
 		expect(queries).toEqual(['is:pr is:open repo:example-org/open']);
+	});
+});
+
+describe('repo labels', () => {
+	const feature = '[Feature] Dashboard';
+	const bug = '[Type] Bug';
+	const app: RepoConfig = { host: 'github', owner: 'example-org', name: 'app', short: 'app', labels: [feature, bug] };
+	const page = (nodes: ReturnType<typeof node>[], total = nodes.length, cursor: string | null = null) => ({
+		nodes, issueCount: total, pageInfo: { hasNextPage: !!cursor, endCursor: cursor },
+	});
+
+	test('one search per repo requires every label, includes outside authors, and merges other matches', async () => {
+		const lib = { ...app, name: 'lib', short: 'lib', labels: [bug] };
+		const { prs, queries } = service([app, lib, { ...app, name: 'other', short: 'other', labels: [] }], (q) => {
+			if (q.includes('author:')) return page([node('app', 1, 'alice'), node('app', 2, 'alice')]);
+			if (q.includes('user-review-requested:')) return page([node('app', 3, 'sam')]);
+			if (q.includes('label:') && q.includes('repo:example-org/app')) return page([node('app', 2, 'alice'), node('app', 3, 'sam'), node('app', 4, 'lee')]);
+			if (q.includes('label:')) return page([node('lib', 1, 'lee')]);
+			return page([]);
+		});
+		const { prs: list } = await prs.listHost('github', ['alice']);
+		expect(queries.filter((q) => q.includes('label:'))).toEqual([
+			`is:pr is:open repo:example-org/app label:"${feature}" label:"${bug}" sort:created-asc`,
+			`is:pr is:open repo:example-org/lib label:"${bug}" sort:created-asc`,
+		]);
+		expect(list).toHaveLength(5);
+		const byKey = new Map(list.map((pr) => [`${pr.repo}#${pr.number}`, pr]));
+		expect(byKey.get('app#1')).toMatchObject({ authoredByTeam: true, matchesRepoLabels: false });
+		expect(byKey.get('app#2')).toMatchObject({ authoredByTeam: true, matchesRepoLabels: true });
+		expect(byKey.get('app#3')).toMatchObject({ requestedFor: ['alice'], matchesRepoLabels: true });
+		expect(byKey.get('app#4')).toMatchObject({ authoredByTeam: false, inAllAuthorsRepo: false, matchesRepoLabels: true });
+		expect(byKey.get('lib#1')).toMatchObject({ matchesRepoLabels: true });
+	});
+
+	test('allAuthors still lists nonmatches and labels identify the matching subset', async () => {
+		const { prs } = service([{ ...app, allAuthors: true }], (q) =>
+			page(q.includes('label:') ? [node('app', 2, 'sam')] : [node('app', 1, 'sam'), node('app', 2, 'sam')])
+		);
+		const { prs: list } = await prs.listHost('github', []);
+		expect(list.map((p) => [p.number, p.inAllAuthorsRepo, p.matchesRepoLabels])).toEqual([[1, true, false], [2, true, true]]);
+	});
+
+	test('the label search continues beyond five pages without losing PRs created in the same second', async () => {
+		const nodes = Array.from({ length: 502 }, (_, i) => ({
+			...node('app', i + 1, 'sam'), createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, Math.floor((i + 1) / 2))).toISOString(),
+		}));
+		const { prs } = service([app], (q, after) => {
+			if (!q.includes('label:')) return page([]);
+			if (q.includes(`created:>=${nodes[499]!.createdAt}`)) return page(nodes.slice(499));
+			const start = Number(after);
+			return page(nodes.slice(start, start + 100), nodes.length, String(start + 100));
+		});
+		const { prs: list } = await prs.listHost('github', []);
+		expect(list.map((p) => p.number)).toEqual(nodes.map((n) => n.number));
 	});
 });

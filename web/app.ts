@@ -93,6 +93,8 @@ interface Settings {
 	/** Show only PRs waiting on these team member ids (see src/waiting.ts). */
 	waitingOn: string[];
 	repos: string[];
+	/** Select the label search of one repo instead of the regular repo buttons. */
+	labelRepo: string | null;
 	drafts: boolean;
 	dormant: boolean;
 	/** Filter like the repo chips: when either is set, show only groups of the selected kinds. */
@@ -230,6 +232,7 @@ function loadSettings(): Settings {
 		people: [],
 		waitingOn: [],
 		repos: [],
+		labelRepo: null,
 		drafts: true,
 		dormant: false,
 		onlyApproved: false,
@@ -283,11 +286,12 @@ const save = (): void => {
 
 /** In a team or member view: the filters start from the defaults. */
 function resetFilters(): void {
-	const defaults: Pick<Settings, 'reviewers' | 'people' | 'waitingOn' | 'repos' | 'onlyApproved' | 'onlyPartial' | 'tile' | 'q' | 'shippedNeedsFollowUp' | 'shippedNoApproval'> = {
+	const defaults: Pick<Settings, 'reviewers' | 'people' | 'waitingOn' | 'repos' | 'labelRepo' | 'onlyApproved' | 'onlyPartial' | 'tile' | 'q' | 'shippedNeedsFollowUp' | 'shippedNoApproval'> = {
 		reviewers: null,
 		people: [],
 		waitingOn: [],
 		repos: [],
+		labelRepo: null,
 		onlyApproved: false,
 		onlyPartial: false,
 		tile: null,
@@ -371,6 +375,10 @@ const repoShort = (host: string, owner: string, name: string): string => findLis
 // any other repo (no repos in the config, or a host in any-repo mode), so that two repos with the same name get different chips.
 const repoFilterKey = (host: string, owner: string, name: string): string =>
 	findListed(cfg.repos, { host, owner, name })?.short ?? repoKey({ host, owner, name });
+/** A PR can enter the list through several searches. Only the repo's label search sets this flag. */
+const labelMatch = (pr: LightPr) =>
+	pr.matchesRepoLabels ? findListed(cfg.repos, { host: pr.host, owner: pr.owner, name: pr.repo }) : undefined;
+
 /** True when a host finds PRs outside the listed repos, so the page shows chips for the repos of the rows too. */
 const anyRepoMode = (): boolean => Object.values(cfg.hosts).some((h) => Boolean(h.anyRepo));
 /** The repos of the listed rows that the config does not list. The settings panel offers them under "Add more repos". */
@@ -585,6 +593,8 @@ function cellPr(row: Row): string {
 	if (row.depth === 0 || member(l.author.login) === null || !sameAuthorAsParent(row)) {
 		meta.push(`<span class="meta-item" title="Author: ${esc(member(l.author.login)?.name || l.author.login)}">${avatar(l.author.login, l.host)}${esc(displayName(l.author.login))}</span>`);
 	}
+	const labels = labelMatch(l)?.labels;
+	if (labels?.length) meta.push(`<span class="meta-item" title="${esc(labels.join(' + '))}"><i class="fa-solid fa-tags" aria-label="Matches GitHub labels"></i></span>`);
 	meta.push(pushPolicyPill(l));
 	for (const k of linearKeys(row)) {
 		meta.push(`<a class="linear" href="${esc(linearUrl(k))}" target="_blank" rel="noopener" title="Open ${esc(k)} in Linear"><i class="fa-solid fa-ticket"></i>${esc(k)}</a>`);
@@ -952,6 +962,10 @@ function matchesFilters(row: Row, { ignoreTile = false }: { ignoreTile?: boolean
 	if (!inScope(row)) return false;
 	const l = row.light;
 	if (S.repos.length && !S.repos.includes(repoFilterKey(l.host, l.owner, l.repo))) return false;
+	if (S.labelRepo) {
+		const repo = labelMatch(l);
+		if (!repo || repoKey(repo) !== S.labelRepo) return false;
+	}
 	// Names filter by owner; clocks by who the PR is waiting on. Each is "any of", and the two combine with AND.
 	if (S.people.length) {
 		const authorId = member(l.author.login)?.id;
@@ -1213,8 +1227,16 @@ function renderChrome(): void {
 			return `<button class="chip-btn ${on ? 'on' : ''}" data-repo="${esc(key)}" title="Show only pull requests in ${esc(label)}"><i class="${icon}"></i>${esc(label)} <span class="count">${n}</span></button>`;
 		})
 		.join('');
+	const labelButtons = cfg.repos.map((repo) => {
+		if (!repo.labels?.length) return '';
+		const key = repoKey(repo);
+		const on = S.labelRepo === key;
+		const count = inScopeRows.filter((row) => labelMatch(row.light) === repo).length;
+		const labels = repo.labels.join(' + ');
+		return `<button class="chip-btn ${on ? 'on' : ''}" data-label-repo="${esc(key)}" aria-pressed="${on}" title="Show PRs in ${esc(repo.owner)}/${esc(repo.name)} with all these labels"><i class="fa-solid fa-tags"></i>${esc(repo.short)} · ${esc(labels)} <span class="count">${count}</span></button>`;
+	}).join('');
 	const reposEl = $('#repos');
-	if (reposEl.innerHTML !== repos) reposEl.innerHTML = repos;
+	if (reposEl.innerHTML !== repos + labelButtons) reposEl.innerHTML = repos + labelButtons;
 
 	const dormantN = [...rows.values()].filter((r) => !r.gone && isDormant(r)).length;
 	const draftN = [...rows.values()].filter((r) => !r.gone && r.light.isDraft).length;
@@ -1236,7 +1258,7 @@ function renderChrome(): void {
 	// The collapsed filter button counts chips that differ from their defaults, so a short list is explained.
 	// A sort other than Review order also counts, because the panel hides the sort control.
 	const activeFilters =
-		S.people.length + S.waitingOn.length + S.repos.length + Number(S.onlyApproved) + Number(S.onlyPartial) + Number(!S.drafts) + Number(S.dormant) +
+		S.people.length + S.waitingOn.length + S.repos.length + Number(!!S.labelRepo) + Number(S.onlyApproved) + Number(S.onlyPartial) + Number(!S.drafts) + Number(S.dormant) +
 		Number(S.sort !== 'review');
 	const filtersCount = $('#filters-count');
 	filtersCount.hidden = !activeFilters;
@@ -1464,6 +1486,7 @@ async function refreshList({ force = false }: { force?: boolean } = {}): Promise
 			const stillWanted =
 				row.light.authoredByTeam ||
 				row.light.inAllAuthorsRepo ||
+				row.light.matchesRepoLabels ||
 				row.light.teamRequested ||
 				row.light.requestedFor.some((id) => reviewers().includes(id)) ||
 				(row.light.assignedTo ?? []).some((id) => reviewers().includes(id));
@@ -1906,7 +1929,11 @@ document.addEventListener('click', (e) => {
 		save();
 		void refreshList();
 		return;
+	} else if (ds.labelRepo) {
+		S.repos = [];
+		S.labelRepo = S.labelRepo === ds.labelRepo ? null : ds.labelRepo;
 	} else if (ds.repo) {
+		S.labelRepo = null;
 		toggleIn(S.repos, ds.repo);
 	} else if (ds.toggle === 'drafts' || ds.toggle === 'dormant' || ds.toggle === 'onlyApproved' || ds.toggle === 'onlyPartial') {
 		S[ds.toggle] = !S[ds.toggle];
@@ -2106,6 +2133,10 @@ void (async function boot(): Promise<void> {
 		}
 		$('#ai-review-label').textContent = cfg.aiReviewLabel;
 		renderView();
+		if (S.labelRepo && !cfg.repos.some((r) => r.labels?.length && repoKey(r) === S.labelRepo)) {
+			S.labelRepo = null;
+			save();
+		}
 		if (!Array.isArray(S.reviewers)) S.reviewers = [cfg.me];
 		if (!INTERVALS.some((i) => i.ms === S.interval)) S.interval = DEFAULT_INTERVAL_MS;
 		renderIntervals();

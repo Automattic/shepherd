@@ -420,6 +420,20 @@ export function createPrService(config: Config, gh: GhRunner): PrService {
 		return { nodes, total };
 	}
 
+	/** Continue a busy repo's label search past five pages. Include the boundary second so ties are not lost.
+	 * The list merges duplicate PRs by key. */
+	async function searchLabels(hostKey: string, q: string): Promise<RawLightPr[]> {
+		const nodes: RawLightPr[] = [];
+		let since: string | undefined;
+		for (;;) {
+			const batch = await searchAll<RawLightPr>(hostKey, searchTerms(q, 'sort:created-asc', since && `created:>=${since}`), SEARCH_QUERY);
+			nodes.push(...batch.nodes);
+			const last = batch.nodes.at(-1)?.createdAt;
+			if (batch.nodes.length >= batch.total || !last || (since && last <= since)) return nodes;
+			since = last;
+		}
+	}
+
 	function lightPr(hostKey: string, n: RawLightPr): LightPr {
 		const owner = n.repository.owner.login;
 		const repo = n.repository.name;
@@ -440,6 +454,7 @@ export function createPrService(config: Config, gh: GhRunner): PrService {
 			author: { login: n.author?.login ?? 'ghost', name: n.author?.name ?? null },
 			authoredByTeam: false,
 			inAllAuthorsRepo: false,
+			matchesRepoLabels: false,
 			requestedFor: [],
 			teamRequested: false,
 			// Always sent, so a client that merges a new list into an old row drops a stale assignment.
@@ -495,9 +510,16 @@ export function createPrService(config: Config, gh: GhRunner): PrService {
 		const teamRepos = scopeQualifiers(config, hostKey, (x) => !x.allAuthors);
 		const allAuthorsRepos = hostRepos.filter((x) => x.allAuthors).map((x) => `repo:${x.owner}/${x.name}`).join(' ');
 		const teamLogins = new Set(config.team.map((m) => loginFor(m, hostKey)?.toLowerCase()).filter(Boolean));
-		const searches: { kind: 'team' | 'allAuthors' | 'review' | 'assigned' | 'teamReview'; id?: string; q: string }[] = [];
+		const searches: { kind: 'team' | 'allAuthors' | 'labels' | 'review' | 'assigned' | 'teamReview'; id?: string; q: string }[] = [];
 		if (authors && teamRepos !== null) searches.push({ kind: 'team', q: searchTerms('is:pr is:open', teamRepos, authors) });
 		if (allAuthorsRepos) searches.push({ kind: 'allAuthors', q: `is:pr is:open ${allAuthorsRepos}` });
+		// Keep the labels local to one repo, even when the team search spans an entire org.
+		for (const repo of hostRepos) {
+			if (!repo.labels?.length) continue;
+			const labels = [...new Set(repo.labels.map((label) => label.trim()))];
+			const q = searchTerms('is:pr is:open', `repo:${repo.owner}/${repo.name}`, ...labels.map((label) => `label:"${label}"`));
+			searches.push({ kind: 'labels', q });
+		}
 		if (repos !== null) {
 			for (const id of reviewerIds) {
 				const login = loginFor(teamById.get(id), hostKey);
@@ -513,18 +535,20 @@ export function createPrService(config: Config, gh: GhRunner): PrService {
 			}
 		}
 
-		const results = await Promise.all(searches.map((s) => searchAll<RawLightPr>(hostKey, s.q, SEARCH_QUERY)));
+		const results = await Promise.all(searches.map(async (s) =>
+			s.kind === 'labels' ? searchLabels(hostKey, s.q) : (await searchAll<RawLightPr>(hostKey, s.q, SEARCH_QUERY)).nodes
+		));
 		const byKey = new Map<string, LightPr>();
 		searches.forEach((s, i) => {
-			for (const node of results[i]?.nodes ?? []) {
+			for (const node of results[i] ?? []) {
 				const pr = lightPr(hostKey, node);
 				const existing = byKey.get(pr.key) ?? pr;
 				if (s.kind === 'team') existing.authoredByTeam = true;
-				else if (s.kind === 'allAuthors') {
-					existing.inAllAuthorsRepo = true;
+				else if (s.kind === 'allAuthors' || s.kind === 'labels') {
+					if (s.kind === 'allAuthors') existing.inAllAuthorsRepo = true;
+					else existing.matchesRepoLabels = true;
 					if (teamLogins.has(existing.author.login.toLowerCase())) existing.authoredByTeam = true;
-				}
-				else if (s.kind === 'teamReview') existing.teamRequested = true;
+				} else if (s.kind === 'teamReview') existing.teamRequested = true;
 				else if (s.kind === 'assigned' && s.id) existing.assignedTo?.push(s.id);
 				else if (s.id) existing.requestedFor.push(s.id);
 				byKey.set(pr.key, existing);

@@ -75,6 +75,16 @@ const repo: SchemaNode = {
 		short: { type: 'string', minLength: 1, 'x-message': '{item} needs owner, name and short' },
 		maxBaseAgeHours: { type: 'number', exclusiveMinimum: 0, 'x-message': '{item} needs "maxBaseAgeHours" to be a positive number, or no such field' },
 		allAuthors: { type: 'boolean', 'x-message': '{item} needs "allAuthors" to be true or false, or no such field' },
+		labels: {
+			type: 'array',
+			'x-message': '{item} needs "labels" to be a list of GitHub label names',
+			// Each name goes inside a quoted label: qualifier. It must not end or escape the quotes.
+			items: {
+				type: 'string',
+				pattern: '^(?=.*\\S)[^"\\\\\\u0000-\\u001f]+$',
+				'x-message': '{path} needs a label name without double quotes, backslashes or control characters',
+			},
+		},
 		pushPolicy: pushPolicy(`{item} needs "pushPolicy" to be one of ${POLICY_LIST}, or no such field`),
 		pushPolicyByAuthor: {
 			type: 'object',

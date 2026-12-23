@@ -8,7 +8,7 @@
 | `me` | The `id` of the team member the dashboard treats as "you". |
 | `team[]` | `id`, `name`, `short` (the label on screen), and `logins`: one login per host key, for example `{ "github": "octocat", "work": "ocat" }`. Optional `pushPolicy`: how this person wants to receive changes on their PRs (`review-only`, `stacked-pr` or `push`; see [Push policies](push-policy.md)). |
 | `hosts.<key>` | `hostname`, `label`, `concurrency` (the cap on parallel `gh` processes, default 4), `bot` (the AI-review bot's login, or `null`; see [AI-review bots](#ai-review-bots)), optional `botsByOwner` (another bot for the repos of some orgs; same section), optional `proxychains` (a proxychains config path; see [GitHub Enterprise and proxies](github-enterprise.md)), optional `reviewTeams` (see [Review teams](review-teams.md)), optional `anyRepo` (find the team's PRs in any repo of some orgs) and `defaultOrgs` (the orgs a host with no listed repos searches; see [PRs in any repo](#prs-in-any-repo)), and optional `rowRefreshFloorMs` and `rowRefreshLowBudgetMs` (see [Refresh rules](#refresh-rules)). |
-| `repos[]` | Can be empty: a host with no listed repos searches its `defaultOrgs` (see [PRs in any repo](#prs-in-any-repo)). Each repo has `host` (a key from `hosts`), `owner`, `name`, and `short` (the label on screen). Optional `maxBaseAgeHours`: flag PRs whose base is older than this many hours. Optional `allAuthors`: `true` lists every open PR in the repo, including PRs by people outside `team` (see [PRs from outside the team](#prs-from-outside-the-team)). Optional `pushPolicy` and `pushPolicyByAuthor` (keyed by team `id` or login): how authors in this repo want to receive changes (see [Push policies](push-policy.md)). |
+| `repos[]` | Can be empty: a host with no listed repos searches its `defaultOrgs` (see [PRs in any repo](#prs-in-any-repo)). Each repo has `host` (a key from `hosts`), `owner`, `name`, and `short` (the label on screen). Optional `maxBaseAgeHours`: flag PRs whose base is older than this many hours. Set [`labels`](#github-labels) to include PRs by anyone with all the specified labels. Set [`allAuthors`](#prs-from-outside-the-team) to `true` to include every open PR in the repo. Optional `pushPolicy` and `pushPolicyByAuthor` (keyed by team `id` or login): how authors in this repo want to receive changes (see [Push policies](push-policy.md)). |
 | `linear` | Optional. `workspace` (the slug in Linear URLs) and `keys` (team prefixes to find in titles and branch names). Use `null` to turn ticket links off. |
 | `aiReviewLabel` | Optional. The name shown for the AI-review column and tile. Defaults to `AI review`. |
 | `herdr` | Optional. See [herdr terminal panes](herdr.md). `enabled` (default `true`; used only when herdr is installed and running) and `transcriptTailKb` (how much of each agent transcript to search, default 192). |
@@ -25,7 +25,7 @@ The gear button opens the settings panel. It edits `config.json` through `GET` a
 
 | Group | Settings | Who changes them |
 | --- | --- | --- |
-| Personal | `team` and each person's `logins`, `repos` (with `allAuthors`, `maxBaseAgeHours`, `pushPolicy` and `pushPolicyByAuthor`), where each host finds PRs (`hosts.<key>.anyRepo`), the review teams (`hosts.<key>.reviewTeams`), `linear` and `features` | You, in the panel or in `config.json` |
+| Personal | `team` and each person's `logins`, `repos` (with `labels`, `allAuthors`, `maxBaseAgeHours`, `pushPolicy` and `pushPolicyByAuthor`), where each host finds PRs (`hosts.<key>.anyRepo`), the review teams (`hosts.<key>.reviewTeams`), `linear` and `features` | You, in the panel or in `config.json` |
 | Hosts | Each host's `hostname`, `label`, `bot` and `botsByOwner`; adding and removing hosts | You, in the panel's Server section or in `config.json` |
 | Deployment | The other host fields (`concurrency`, `proxychains`, `rowRefreshFloorMs`, `rowRefreshLowBudgetMs`, `defaultOrgs`), `port`, `herdr`, `refresh`, `aiReviewLabel`, `ignoreParticipants`, `limits`, and the token | The person who runs the server, in `config.json` |
 
@@ -47,7 +47,7 @@ Bells, the filters, the sort order, the refresh interval and the theme are not i
 
 ## PRs from outside the team
 
-By default Shepherd lists open PRs written by people in `team`, plus PRs that request a review from someone whose bell is on or from one of the host's [`reviewTeams`](review-teams.md), and PRs that have someone whose bell is on as an assignee. A PR by a contributor outside the team that requests nobody, and that no bell catches, never appears.
+By default Shepherd lists open PRs written by people in `team`, plus PRs that request a review from someone whose bell is on or from one of the host's [`reviewTeams`](review-teams.md), and PRs that have someone whose bell is on as an assignee. To include other contributors, set [GitHub labels](#github-labels) or turn on **List PRs by everyone**.
 
 Set `allAuthors: true` on a repo to list every open PR in it, whoever wrote it:
 
@@ -56,6 +56,33 @@ Set `allAuthors: true` on a repo to list every open PR in it, whoever wrote it:
 ```
 
 Use it on repos where the team reviews most outside work. On a busy repo it fills the dashboard with PRs the team doesn't own, and the server fetches the details of each listed PR that is not dormant, in batches (see [Fetching details in batches](refreshing.md#fetching-details-in-batches)). Those PRs still only wait on someone through the usual rules in [What "waiting on" means](dashboard.md#what-waiting-on-means); being listed doesn't put them in anyone's queue. Shipped and `merged_prs` stay limited to the team's PRs.
+
+## GitHub labels
+
+1. Open **Settings → Repos** and select a repo.
+2. In **GitHub labels**, enter one label per line. Use the full name, including any brackets.
+3. Save the settings. On the dashboard, select the button with the repo name and labels.
+
+```text
+[Feature] Dashboard
+[Type] Bug
+```
+
+This example finds open PRs that have both labels, regardless of author. To find all PRs with the `[Feature] Dashboard` label, enter only the first line. You can also set `labels` in a `config.json` repo entry.
+
+```json
+{
+  "host": "github",
+  "owner": "WordPress",
+  "name": "gutenberg",
+  "short": "gutenberg",
+  "labels": ["[Feature] Dashboard", "[Type] Bug"]
+}
+```
+
+Shepherd adds matches to the usual list. You can leave **List PRs by everyone** off. If you turn it on, the label button still selects the matching PRs. Labels alone do not put a PR in your review queue or change Shipped.
+
+Clear the field to remove the search. Label names cannot contain double quotes, backslashes or control characters.
 
 ## PRs in any repo
 
@@ -76,7 +103,7 @@ The person who runs the server can set `defaultOrgs` on a host. It is a server s
 "github": { "hostname": "github.com", "label": "GitHub", "bot": null, "defaultOrgs": ["example-org", "other-org"] }
 ```
 
-The org scope covers every search on the host: the team's open PRs, review requests and assignments from bells, [review teams](review-teams.md), [Shipped](dashboard.md#shipped) and the follow-ups endpoint. It does not limit reads of one PR by its link: the row refresh (`/api/pr`) and the MCP `get_pr` tool with a `url` read any PR on a configured host that the server's GitHub login can read, as they did before. The listed repos keep their settings (`short`, `allAuthors`, `maxBaseAgeHours` and the push policies). A repo that is not listed has the repo name as its label, no base-age limit and no repo push policy. Each search still returns at most 500 PRs.
+The org scope covers every search on the host: the team's open PRs, review requests and assignments from bells, [review teams](review-teams.md), [Shipped](dashboard.md#shipped) and the follow-ups endpoint. It does not limit reads of one PR by its link: the row refresh (`/api/pr`) and the MCP `get_pr` tool with a `url` read any PR on a configured host that the server's GitHub login can read, as they did before. The listed repos keep their settings (`short`, `labels`, `allAuthors`, `maxBaseAgeHours` and the push policies). A repo that is not listed has the repo name as its label, no base-age limit and no repo push policy. Each search returns at most 500 PRs. For a repo with more label matches, Shepherd continues with another search by creation time.
 
 In the settings panel, the Repos section has a switch for each host ("Any repo on …") and a field for its orgs. When a host is in any-repo mode, the dashboard shows a filter chip for each repo that has PRs, and the Repos section of the panel lists the repos that are not listed under **Add more repos**. Click one to add it to your repos with its name as the label, then Save. When the host had no listed repos and searched its `defaultOrgs`, adding a repo from **Add more repos** also turns **Any repo** on with those orgs, so the host keeps searching them. **Add a repo** does not: the host then searches only its listed repos.
 
