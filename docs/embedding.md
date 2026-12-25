@@ -197,6 +197,7 @@ All the rules in `styles.css` start with `.shepherd`, the class that the client 
 
 - The theme button and the saved theme set `data-theme` on the mount element, not on `<html>`. Without a saved theme, the dashboard follows the system setting (`prefers-color-scheme`). With `theme: "host"`, only the host page sets it.
 - The column headers of the list stick to the top of the window (with `header: false`) or below the top bar. When the host page has its own fixed header, set `--sticky-top` on the mount element to the height of that header, for example `#shepherd { --sticky-top: 56px; }`. A rule with any selector works, because `styles.css` does not set this variable.
+- The layout follows the width of the mount element. For example, a 700 px panel beside a sidebar uses the same stacked rows as a 700 px window.
 
 ## Limits
 
@@ -204,7 +205,6 @@ All the rules in `styles.css` start with `.shepherd`, the class that the client 
 - The client keeps the IDs of its elements, for example `#q`, `#groups` and `#popover`, because its code finds them by ID. It looks for them only inside the mount element, so an element with the same ID on the host page does not change the dashboard. But a page with two elements with the same ID is not valid HTML, and the host's CSS rules for these IDs also apply to the dashboard. Do not use these IDs on the host page.
 - The host's CSS rules for element names (for example `button` or `input`) also apply in the dashboard, when a rule of the client does not set the same property.
 - The host's CSS rules for class names also apply in the dashboard, when a rule of the client does not set the same property. The dashboard uses common class names, for example `.row`, `.popover`, `.badge`, `.tile`, `.empty`, `.search`, `.status` and `.avatar`. For example, a CSS framework rule `.row { margin-left: -15px; }` moves each row of the dashboard. Limit such rules to the host's own elements. The avatar background is an exception: it has `!important`, so a host `.avatar` rule with `!important` does not hide the colors of the initials avatars.
-- The layout changes at fixed widths of the window (`@media (max-width: …)`), not of the mount element. In a mount element that is much narrower than the window, the dashboard keeps the wide columns and overflows the element. Give the mount element the full width of the window, less a small margin.
 - The popover and the "Copied" tip use `position: fixed`. When an ancestor of the mount element has a `transform` or a `filter`, they show at the wrong position.
 - The client renders a `<main>` element. Do not put the mount element in another `<main>`.
 - The keyboard shortcuts (`R` to refresh, `/` to go to the filter, `Esc` to close the popover) work on all of the page. `R` and `/` do not work when the focus is in a text field, a `<select>` or an element with `contenteditable`.
