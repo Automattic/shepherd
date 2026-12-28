@@ -5,71 +5,71 @@
 import { DEFAULT_MOUNT, type ShepherdEmbedOptions } from '../src/embed.ts';
 
 const BRAND = `
-		<div class="brand">
-			<span class="brand-mark"><i class="fa-solid fa-code-pull-request"></i></span>
+		<div class="sh-brand">
+			<span class="sh-brand-mark"><i class="fa-solid fa-code-pull-request"></i></span>
 			<div>
 				<h1>Shepherd</h1>
-				<p class="brand-sub" id="brand-sub">Open pull requests across the team</p>
+				<p class="sh-brand-sub" id="brand-sub">Open pull requests across the team</p>
 			</div>
 		</div>`;
 
 function shellHtml(header: boolean): string {
 	return `
-	<header class="topbar">${header ? BRAND : ''}
-		<div class="topbar-start" id="topbar-start" hidden></div>
-		<div class="controls" id="controls">
-			<div class="view-note" id="view-note" hidden></div>
-			<div class="rate" id="rate" title="github.com GraphQL budget"></div>
-			<div class="seg" id="interval" role="radiogroup" aria-label="Refresh interval"></div>
-			<button class="icon-btn" id="refresh" title="Refresh now (R)" aria-label="Refresh now"><i class="fa-solid fa-rotate"></i></button>
-			<button class="icon-btn" id="theme" title="Toggle light and dark" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
-			<button class="icon-btn" id="settings-btn" title="Settings" aria-label="Settings" hidden><i class="fa-solid fa-gear"></i></button>
+	<header class="sh-topbar">${header ? BRAND : ''}
+		<div class="sh-topbar-start" id="topbar-start" hidden></div>
+		<div class="sh-controls" id="controls">
+			<div class="sh-view-note" id="view-note" hidden></div>
+			<div class="sh-rate" id="rate" title="github.com GraphQL budget"></div>
+			<div class="sh-seg" id="interval" role="radiogroup" aria-label="Refresh interval"></div>
+			<button class="sh-icon-btn" id="refresh" title="Refresh now (R)" aria-label="Refresh now"><i class="fa-solid fa-rotate"></i></button>
+			<button class="sh-icon-btn" id="theme" title="Toggle light and dark" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+			<button class="sh-icon-btn" id="settings-btn" title="Settings" aria-label="Settings" hidden><i class="fa-solid fa-gear"></i></button>
 		</div>
-		<div class="tickbar"><span id="tick"></span></div>
+		<div class="sh-tickbar"><span id="tick"></span></div>
 	</header>
 
-	<div class="gate" id="gate" hidden></div>
+	<div class="sh-gate" id="gate" hidden></div>
 
 	<main id="main">
-		<div class="banner" id="banner" hidden></div>
+		<div class="sh-banner" id="banner" hidden></div>
 
-		<section class="tiles" id="tiles" aria-label="Summary"></section>
+		<section class="sh-tiles" id="tiles" aria-label="Summary"></section>
 
-		<details class="shipped" id="shipped" hidden>
-			<summary title="Pull requests that the team merged · Click to show or hide the list"><i class="fa-solid fa-code-merge"></i> Shipped <span class="shipped-count" id="shipped-count"></span></summary>
-			<div class="shipped-body">
-				<div class="shipped-controls">
-					<div class="seg" id="shipped-range" role="radiogroup" aria-label="Merged in"></div>
+		<details class="sh-shipped" id="shipped" hidden>
+			<summary title="Pull requests that the team merged · Click to show or hide the list"><i class="fa-solid fa-code-merge"></i> Shipped <span class="sh-shipped-count" id="shipped-count"></span></summary>
+			<div class="sh-shipped-body">
+				<div class="sh-shipped-controls">
+					<div class="sh-seg" id="shipped-range" role="radiogroup" aria-label="Merged in"></div>
 					<span id="shipped-filter"></span>
 				</div>
-				<p class="shipped-people" id="shipped-people"></p>
-				<ul class="shipped-list" id="shipped-list"></ul>
+				<p class="sh-shipped-people" id="shipped-people"></p>
+				<ul class="sh-shipped-list" id="shipped-list"></ul>
 			</div>
 		</details>
 
-		<section class="filters" id="filters">
+		<section class="sh-filters" id="filters">
 			<!-- The search sits at the end of the people row, so the chip row below has room to stay on one line. -->
-			<div class="filter-top">
-				<div class="people" id="people" aria-label="People"></div>
-				<label class="search" title="Filter by title, branch, repo, number, author or ticket (/)">
+			<div class="sh-filter-top">
+				<div class="sh-people" id="people" aria-label="People"></div>
+				<label class="sh-search" title="Filter by title, branch, repo, number, author or ticket (/)">
 					<i class="fa-solid fa-magnifying-glass"></i>
 					<input id="q" type="search" aria-label="Filter pull requests" placeholder="Filter by title, branch, ticket" autocomplete="off">
 				</label>
 			</div>
-			<div class="filter-row">
-				<div class="repos" id="repos"></div>
-				<div class="repos" id="approvals" aria-label="Approval filters"></div>
-				<div class="toggles" id="toggles"></div>
-				<div class="seg" id="sort" role="radiogroup" aria-label="Sort order"></div>
+			<div class="sh-filter-row">
+				<div class="sh-repos" id="repos"></div>
+				<div class="sh-repos" id="approvals" aria-label="Approval filters"></div>
+				<div class="sh-toggles" id="toggles"></div>
+				<div class="sh-seg" id="sort" role="radiogroup" aria-label="Sort order"></div>
 				<!-- Narrow screens only: the chip groups above collapse behind this button. -->
-				<button class="filters-btn" id="filters-btn" type="button" title="Show or hide the filters" aria-expanded="false" aria-controls="people repos approvals toggles sort">
-					<i class="fa-solid fa-sliders"></i>Filters<span class="count" id="filters-count" hidden></span>
+				<button class="sh-filters-btn" id="filters-btn" type="button" title="Show or hide the filters" aria-expanded="false" aria-controls="people repos approvals toggles sort">
+					<i class="fa-solid fa-sliders"></i>Filters<span class="sh-count" id="filters-count" hidden></span>
 				</button>
 			</div>
 		</section>
 
-		<section class="board" aria-label="Pull requests">
-			<div class="grid-head" role="row">
+		<section class="sh-board" aria-label="Pull requests">
+			<div class="sh-grid-head" role="row">
 				<div title="State, title, repo, number, author, push policy, tickets and related pull requests · Click the state icon to copy the URL">Pull request</div>
 				<div title="Requested reviewers and teams, you when it is waiting on you, and the author when changes were requested"><i class="fa-regular fa-hourglass-half"></i> Waiting on</div>
 				<div title="Who approved and who requested changes"><i class="fa-regular fa-circle-check"></i> Approvals</div>
@@ -79,11 +79,11 @@ function shellHtml(header: boolean): string {
 				<div title="When the pull request last changed · Hover a row for its refresh button"><i class="fa-regular fa-clock"></i> Updated</div>
 			</div>
 			<div id="groups"></div>
-			<div class="empty" id="empty" hidden></div>
+			<div class="sh-empty" id="empty" hidden></div>
 		</section>
 	</main>
 
-	<div class="popover" id="popover" hidden></div>
+	<div class="sh-popover" id="popover" hidden></div>
 `;
 }
 
@@ -97,17 +97,17 @@ export function mountShell(opts: ShepherdEmbedOptions): HTMLElement {
 	if (!(root instanceof HTMLElement)) throw new Error(`Shepherd: no mount element for ${String(mount)}`);
 	const header = opts.header !== false;
 	root.classList.add('shepherd');
-	root.classList.toggle('no-header', !header);
+	root.classList.toggle('sh-no-header', !header);
 	root.innerHTML = shellHtml(header);
 	// The host sets the theme, so the client's theme button would fight it.
 	if (opts.theme === 'host') root.querySelector<HTMLElement>('#theme')!.hidden = true;
 	if (opts.topbarStart !== undefined) {
-		root.classList.add('has-topbar-start');
+		root.classList.add('sh-has-topbar-start');
 		fill(root.querySelector<HTMLElement>('#topbar-start')!, opts.topbarStart);
 	}
 	if (opts.gate !== undefined) {
 		// Only the gate and the host's topbar content work. The client loads nothing (see boot() in web/app.ts).
-		root.classList.add('gated');
+		root.classList.add('sh-gated');
 		for (const id of ['#controls', '#main']) {
 			const el = root.querySelector<HTMLElement>(id)!;
 			el.hidden = true;

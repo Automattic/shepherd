@@ -105,17 +105,17 @@ const initials = (name: string): string =>
 const hue = (id: string): number => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
 
 const avatar = (m: Pick<TeamMember, 'id' | 'name'>, size = ''): string =>
-	`<span class="s-avatar${size}" style="--h:${hue(m.id || m.name || '?')}" aria-hidden="true">${esc(initials(m.name || m.id))}</span>`;
+	`<span class="sh-s-avatar${size}" style="--h:${hue(m.id || m.name || '?')}" aria-hidden="true">${esc(initials(m.name || m.id))}</span>`;
 
 const pill = (p: PushPolicy | undefined, unset: string): string => {
 	// The value comes from the server; only a known policy becomes a class name.
 	const known = p !== undefined && (PUSH_POLICIES as readonly string[]).includes(p) ? p : undefined;
-	return `<span class="s-pill ${known ? `s-tone-${known}` : 's-tone-unset'}">${esc(known ? PUSH_POLICY_LABELS[known] : unset)}</span>`;
+	return `<span class="sh-s-pill ${known ? `sh-s-tone-${known}` : 'sh-s-tone-unset'}">${esc(known ? PUSH_POLICY_LABELS[known] : unset)}</span>`;
 };
 
 export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsPanelDeps): { open(): Promise<void> } {
 	const dialog = document.createElement('dialog');
-	dialog.className = 'settings';
+	dialog.className = 'sh-settings';
 	dialog.setAttribute('aria-labelledby', 'settings-title');
 	root.append(dialog);
 
@@ -149,32 +149,32 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 	function fieldErrors(pointer: string): string {
 		const mine = errors.filter((e) => e.path === pointer);
 		if (mine.length) placed.add(pointer);
-		return mine.map((e) => `<p class="s-err" role="alert"><i class="fa-solid fa-circle-exclamation"></i>${esc(e.message)}</p>`).join('');
+		return mine.map((e) => `<p class="sh-s-err" role="alert"><i class="fa-solid fa-circle-exclamation"></i>${esc(e.message)}</p>`).join('');
 	}
 
 	// -------------------------------------------------------------------------
 	// Controls. Each one has data-path (a JSON pointer into the draft) and data-kind (how to read its value).
 
 	const field = (label: string, control: string, errs: string, hint = ''): string =>
-		`<label class="s-field"><span class="s-label">${esc(label)}</span>${control}${hint ? `<span class="s-hint">${esc(hint)}</span>` : ''}${errs}</label>`;
+		`<label class="sh-s-field"><span class="sh-s-label">${esc(label)}</span>${control}${hint ? `<span class="sh-s-hint">${esc(hint)}</span>` : ''}${errs}</label>`;
 
 	const input = (pointer: string, value: unknown, o: { kind?: 'string' | 'list' | 'number' | 'nullable'; placeholder?: string; attrs?: string; label?: string } = {}): string => {
 		const number = o.kind === 'number';
-		return `<input type="${number ? 'number' : 'text'}"${number ? ' min="1" step="1"' : ''} class="s-input" data-path="${esc(pointer)}" data-kind="${o.kind ?? 'string'}" value="${esc(value)}"${o.placeholder ? ` placeholder="${esc(o.placeholder)}"` : ''}${o.label ? ` aria-label="${esc(o.label)}"` : ''}${disabled(pointer)}${o.attrs ?? ''}>`;
+		return `<input type="${number ? 'number' : 'text'}"${number ? ' min="1" step="1"' : ''} class="sh-s-input" data-path="${esc(pointer)}" data-kind="${o.kind ?? 'string'}" value="${esc(value)}"${o.placeholder ? ` placeholder="${esc(o.placeholder)}"` : ''}${o.label ? ` aria-label="${esc(o.label)}"` : ''}${disabled(pointer)}${o.attrs ?? ''}>`;
 	};
 
 	const policySelect = (pointer: string, value: PushPolicy | undefined, none: string): string =>
-		`<select class="s-select" data-path="${esc(pointer)}" data-kind="optional"${disabled(pointer)}>
+		`<select class="sh-s-select" data-path="${esc(pointer)}" data-kind="optional"${disabled(pointer)}>
 			<option value="">${esc(none)}</option>
 			${PUSH_POLICIES.map((p) => `<option value="${p}" ${value === p ? 'selected' : ''}>${esc(PUSH_POLICY_LABELS[p])}</option>`).join('')}
 		</select>`;
 
 	/** A checkbox drawn as a switch. kind "flag": true or no field. kind "feature": no field (on) or false. */
 	const toggle = (pointer: string, on: boolean, kind: 'flag' | 'feature', label: string): string =>
-		`<label class="s-switch"><input type="checkbox" role="switch" aria-label="${esc(label)}" data-path="${esc(pointer)}" data-kind="${kind}" ${on ? 'checked' : ''}${disabled(pointer)}><span class="s-track"></span></label>`;
+		`<label class="sh-s-switch"><input type="checkbox" role="switch" aria-label="${esc(label)}" data-path="${esc(pointer)}" data-kind="${kind}" ${on ? 'checked' : ''}${disabled(pointer)}><span class="sh-s-track"></span></label>`;
 
 	const toggleRow = (control: string, label: string, hint: string, errs = ''): string =>
-		`<div class="s-toggle-row">${control}<div><strong>${esc(label)}</strong><span class="s-hint">${esc(hint)}</span></div>${errs}</div>`;
+		`<div class="sh-s-toggle-row">${control}<div><strong>${esc(label)}</strong><span class="sh-s-hint">${esc(hint)}</span></div>${errs}</div>`;
 
 	// -------------------------------------------------------------------------
 	// Sections
@@ -185,11 +185,11 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 		const i = v ? p.team.indexOf(v) : -1;
 		const policy = toPointer(['personal', 'team', i, 'pushPolicy']);
 		const who = meta('/personal/me');
-		return `<div class="s-identity">
-			${avatar(v ?? { id: p.me, name: p.me }, ' s-avatar-xl')}
+		return `<div class="sh-s-identity">
+			${avatar(v ?? { id: p.me, name: p.me }, ' sh-s-avatar-xl')}
 			<div>
-				<div class="s-identity-name">${esc(v?.name ?? p.me)}</div>
-				<div class="s-identity-meta"><code>${esc(p.me)}</code>${Object.entries(v?.logins ?? {})
+				<div class="sh-s-identity-name">${esc(v?.name ?? p.me)}</div>
+				<div class="sh-s-identity-meta"><code>${esc(p.me)}</code>${Object.entries(v?.logins ?? {})
 					.map(([h, l]) => ` · ${esc(hostLabel(h))} <code>${esc(l)}</code>`)
 					.join('')}</div>
 			</div>
@@ -198,11 +198,11 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 			who.editable
 				? field(
 						'Who you are',
-						`<select class="s-select" data-path="/personal/me" data-kind="string">${p.team.map((m) => `<option value="${esc(m.id)}" ${m.id === p.me ? 'selected' : ''}>${esc(m.name || m.id)}</option>`).join('')}</select>`,
+						`<select class="sh-s-select" data-path="/personal/me" data-kind="string">${p.team.map((m) => `<option value="${esc(m.id)}" ${m.id === p.me ? 'selected' : ''}>${esc(m.name || m.id)}</option>`).join('')}</select>`,
 						fieldErrors('/personal/me'),
 						'Pick yourself from the people list.'
 					)
-				: `<p class="s-muted"><i class="fa-solid fa-lock"></i> ${esc(who.reason || 'Set by the host.')}</p>${fieldErrors('/personal/me')}`
+				: `<p class="sh-s-muted"><i class="fa-solid fa-lock"></i> ${esc(who.reason || 'Set by the host.')}</p>${fieldErrors('/personal/me')}`
 		}
 		${v ? field('Your push policy', policySelect(policy, v.pushPolicy, 'Not set'), fieldErrors(policy), 'What reviewers and their agents may do on your PRs. You can always push to your own.') : ''}`;
 	}
@@ -214,20 +214,20 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 		// Bells and per-author push policies follow the id, so only a person added in this edit gets a new one.
 		const saved = loaded!.personal.team.some((x) => x.id === m.id);
 		const count = errorsUnder(base);
-		const head = `<button type="button" class="s-row-head" data-s-person="${i}" aria-expanded="${open}">
+		const head = `<button type="button" class="sh-s-row-head" data-s-person="${i}" aria-expanded="${open}">
 			${avatar(m)}
-			<span class="s-row-title">${esc(m.name || 'New person')}${isViewer ? ' <span class="s-you">you</span>' : ''}</span>
-			<span class="s-row-sub">${hostKeys()
-				.map((h) => (Object.hasOwn(m.logins, h) && m.logins[h] ? `<span class="s-login"><b>${esc(hostLabel(h))}</b> ${esc(m.logins[h])}</span>` : ''))
+			<span class="sh-s-row-title">${esc(m.name || 'New person')}${isViewer ? ' <span class="sh-s-you">you</span>' : ''}</span>
+			<span class="sh-s-row-sub">${hostKeys()
+				.map((h) => (Object.hasOwn(m.logins, h) && m.logins[h] ? `<span class="sh-s-login"><b>${esc(hostLabel(h))}</b> ${esc(m.logins[h])}</span>` : ''))
 				.join('')}</span>
-			${count ? `<span class="s-errcount" title="${count} to fix">${count}</span>` : ''}
+			${count ? `<span class="sh-s-errcount" title="${count} to fix">${count}</span>` : ''}
 			${pill(m.pushPolicy, 'No policy')}
-			<i class="fa-solid fa-chevron-down s-chev"></i>
+			<i class="fa-solid fa-chevron-down sh-s-chev"></i>
 		</button>`;
-		if (!open) return `<div class="s-row" data-field="${base}">${head}</div>`;
-		return `<div class="s-row open" data-field="${base}">${head}
-			<div class="s-row-body">
-				<div class="s-grid">
+		if (!open) return `<div class="sh-s-row" data-field="${base}">${head}</div>`;
+		return `<div class="sh-s-row sh-open" data-field="${base}">${head}
+			<div class="sh-s-row-body">
+				<div class="sh-s-grid">
 					${field('Name', input(`${base}/name`, m.name), fieldErrors(`${base}/name`))}
 					${field('Label', input(`${base}/short`, m.short), fieldErrors(`${base}/short`), 'Shown on chips and filters.')}
 					${field('Id', input(`${base}/id`, m.id, { attrs: isViewer || saved ? ' readonly' : '' }), fieldErrors(`${base}/id`), saved ? 'Fixed once saved: bells and policies follow it.' : 'Short and lowercase, for example "sam".')}
@@ -237,9 +237,9 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 					${field(isViewer ? 'Your push policy' : 'Push policy', policySelect(`${base}/pushPolicy`, m.pushPolicy, 'Not set'), fieldErrors(`${base}/pushPolicy`))}
 				</div>
 				${fieldErrors(base)}${fieldErrors(`${base}/logins`)}
-				<div class="s-row-actions">
-					${isViewer || !meta('/personal/team').editable ? '' : `<button type="button" class="s-danger" data-s-remove="${base}"><i class="fa-regular fa-trash-can"></i> Remove ${esc(m.name || 'person')}</button>`}
-					<button type="button" class="s-link" data-s-person="${i}">Done</button>
+				<div class="sh-s-row-actions">
+					${isViewer || !meta('/personal/team').editable ? '' : `<button type="button" class="sh-s-danger" data-s-remove="${base}"><i class="fa-regular fa-trash-can"></i> Remove ${esc(m.name || 'person')}</button>`}
+					<button type="button" class="sh-s-link" data-s-person="${i}">Done</button>
 				</div>
 			</div>
 		</div>`;
@@ -251,28 +251,28 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 		const byAuthor = r.pushPolicyByAuthor ?? {};
 		const overrides = Object.keys(byAuthor).length;
 		const count = errorsUnder(base);
-		const head = `<button type="button" class="s-row-head" data-s-repo="${i}" aria-expanded="${open}">
-			<span class="s-repo-icon"><i class="fa-solid fa-book-bookmark"></i></span>
-			<span class="s-row-title"><code>${esc(r.owner && r.name ? `${r.owner}/${r.name}` : 'New repo')}</code></span>
-			<span class="s-row-sub">
-				<span class="s-login"><b>${esc(hostLabel(r.host))}</b></span>
-				${r.allAuthors ? '<span class="s-tag">everyone</span>' : ''}
-				${r.labels?.length ? `<span class="s-tag">${r.labels.length} label${r.labels.length === 1 ? '' : 's'}</span>` : ''}
-				${r.maxBaseAgeHours ? `<span class="s-tag">base &gt; ${esc(r.maxBaseAgeHours)}h</span>` : ''}
-				${overrides ? `<span class="s-tag">${overrides} override${overrides > 1 ? 's' : ''}</span>` : ''}
+		const head = `<button type="button" class="sh-s-row-head" data-s-repo="${i}" aria-expanded="${open}">
+			<span class="sh-s-repo-icon"><i class="fa-solid fa-book-bookmark"></i></span>
+			<span class="sh-s-row-title"><code>${esc(r.owner && r.name ? `${r.owner}/${r.name}` : 'New repo')}</code></span>
+			<span class="sh-s-row-sub">
+				<span class="sh-s-login"><b>${esc(hostLabel(r.host))}</b></span>
+				${r.allAuthors ? '<span class="sh-s-tag">everyone</span>' : ''}
+				${r.labels?.length ? `<span class="sh-s-tag">${r.labels.length} label${r.labels.length === 1 ? '' : 's'}</span>` : ''}
+				${r.maxBaseAgeHours ? `<span class="sh-s-tag">base &gt; ${esc(r.maxBaseAgeHours)}h</span>` : ''}
+				${overrides ? `<span class="sh-s-tag">${overrides} override${overrides > 1 ? 's' : ''}</span>` : ''}
 			</span>
-			${count ? `<span class="s-errcount" title="${count} to fix">${count}</span>` : ''}
+			${count ? `<span class="sh-s-errcount" title="${count} to fix">${count}</span>` : ''}
 			${pill(r.pushPolicy, 'No default')}
-			<i class="fa-solid fa-chevron-down s-chev"></i>
+			<i class="fa-solid fa-chevron-down sh-s-chev"></i>
 		</button>`;
-		if (!open) return `<div class="s-row" data-field="${base}">${head}</div>`;
+		if (!open) return `<div class="sh-s-row" data-field="${base}">${head}</div>`;
 		const editable = meta(`${base}/pushPolicyByAuthor`).editable;
-		return `<div class="s-row open" data-field="${base}">${head}
-			<div class="s-row-body">
-				<div class="s-grid">
+		return `<div class="sh-s-row sh-open" data-field="${base}">${head}
+			<div class="sh-s-row-body">
+				<div class="sh-s-grid">
 					${field(
 						'Host',
-						`<select class="s-select" data-path="${base}/host" data-kind="string"${disabled(`${base}/host`)}>${hostKeys()
+						`<select class="sh-s-select" data-path="${base}/host" data-kind="string"${disabled(`${base}/host`)}>${hostKeys()
 							.map((h) => `<option value="${esc(h)}" ${r.host === h ? 'selected' : ''}>${esc(draft!.deployment.hosts[h]?.hostname || h)}</option>`)
 							.join('')}</select>`,
 						fieldErrors(`${base}/host`)
@@ -280,38 +280,38 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 					${field('Owner', input(`${base}/owner`, r.owner), fieldErrors(`${base}/owner`))}
 					${field('Name', input(`${base}/name`, r.name), fieldErrors(`${base}/name`))}
 					${field('Label', input(`${base}/short`, r.short), fieldErrors(`${base}/short`))}
-					${field('Flag a base older than', `<span class="s-suffix">${input(`${base}/maxBaseAgeHours`, r.maxBaseAgeHours ?? '', { kind: 'number' })}<span>hours</span></span>`, fieldErrors(`${base}/maxBaseAgeHours`))}
+					${field('Flag a base older than', `<span class="sh-s-suffix">${input(`${base}/maxBaseAgeHours`, r.maxBaseAgeHours ?? '', { kind: 'number' })}<span>hours</span></span>`, fieldErrors(`${base}/maxBaseAgeHours`))}
 					${field('Default push policy', policySelect(`${base}/pushPolicy`, r.pushPolicy, 'No default'), fieldErrors(`${base}/pushPolicy`), 'Combined with the author’s policy, the stricter one wins.')}
 				</div>
 				${toggleRow(toggle(`${base}/allAuthors`, r.allAuthors === true, 'flag', 'List PRs by everyone'), 'List PRs by everyone', 'Not only the people on your team.', fieldErrors(`${base}/allAuthors`))}
 				${field(
 					'GitHub labels',
-					`<textarea class="s-input" data-path="${base}/labels" data-kind="labels" placeholder="[Feature] Dashboard&#10;[Type] Bug"${disabled(`${base}/labels`)}>${esc(r.labels?.join('\n'))}</textarea>`,
+					`<textarea class="sh-s-input" data-path="${base}/labels" data-kind="labels" placeholder="[Feature] Dashboard&#10;[Type] Bug"${disabled(`${base}/labels`)}>${esc(r.labels?.join('\n'))}</textarea>`,
 					fieldErrors(`${base}/labels`) + (r.labels ?? []).map((_, j) => fieldErrors(`${base}/labels/${j}`)).join(''),
 					'Enter one label per line. Shepherd adds PRs by any author with all these labels. Select the label button on the dashboard to see only matches.'
 				)}
-				<div class="s-overrides" data-field="${base}/pushPolicyByAuthor">
-					<div class="s-overrides-head"><strong>Per-author overrides</strong><span class="s-hint">They win over the person’s and the repo’s policy, in this repo only.</span></div>
+				<div class="sh-s-overrides" data-field="${base}/pushPolicyByAuthor">
+					<div class="sh-s-overrides-head"><strong>Per-author overrides</strong><span class="sh-s-hint">They win over the person’s and the repo’s policy, in this repo only.</span></div>
 					${Object.entries(byAuthor)
 						.map(([key, p]) => {
 							const ptr = toPointer(['personal', 'repos', i, 'pushPolicyByAuthor', key]);
-							return `<div class="s-override" data-field="${esc(ptr)}">
-								<input type="text" class="s-input" list="s-author-ids" aria-label="Team id or login" placeholder="Team id or login" value="${esc(key)}" data-s-author-key="${esc(key)}" data-repo="${i}"${editable ? '' : ' disabled'}>
-								<i class="fa-solid fa-arrow-right s-muted" aria-hidden="true"></i>
-								<select class="s-select" aria-label="Push policy for ${esc(key)}" data-path="${esc(ptr)}" data-kind="string"${editable ? '' : ' disabled'}>
+							return `<div class="sh-s-override" data-field="${esc(ptr)}">
+								<input type="text" class="sh-s-input" list="s-author-ids" aria-label="Team id or login" placeholder="Team id or login" value="${esc(key)}" data-s-author-key="${esc(key)}" data-repo="${i}"${editable ? '' : ' disabled'}>
+								<i class="fa-solid fa-arrow-right sh-s-muted" aria-hidden="true"></i>
+								<select class="sh-s-select" aria-label="Push policy for ${esc(key)}" data-path="${esc(ptr)}" data-kind="string"${editable ? '' : ' disabled'}>
 									${PUSH_POLICIES.map((x) => `<option value="${x}" ${p === x ? 'selected' : ''}>${esc(PUSH_POLICY_LABELS[x])}</option>`).join('')}
 								</select>
-								${editable ? `<button type="button" class="s-icon" aria-label="Remove ${esc(key)}" data-s-author-remove="${esc(key)}" data-repo="${i}"><i class="fa-solid fa-xmark"></i></button>` : ''}
+								${editable ? `<button type="button" class="sh-s-icon" aria-label="Remove ${esc(key)}" data-s-author-remove="${esc(key)}" data-repo="${i}"><i class="fa-solid fa-xmark"></i></button>` : ''}
 								${fieldErrors(ptr)}
 							</div>`;
 						})
 						.join('')}
-					${editable ? `<button type="button" class="s-link" data-s-author-add="${i}"><i class="fa-solid fa-plus"></i> Add an override</button>` : ''}
+					${editable ? `<button type="button" class="sh-s-link" data-s-author-add="${i}"><i class="fa-solid fa-plus"></i> Add an override</button>` : ''}
 				</div>
 				${fieldErrors(base)}${fieldErrors(`${base}/pushPolicyByAuthor`)}
-				<div class="s-row-actions">
-					${meta('/personal/repos').editable ? `<button type="button" class="s-danger" data-s-remove="${base}"><i class="fa-regular fa-trash-can"></i> Remove repo</button>` : ''}
-					<button type="button" class="s-link" data-s-repo="${i}">Done</button>
+				<div class="sh-s-row-actions">
+					${meta('/personal/repos').editable ? `<button type="button" class="sh-s-danger" data-s-remove="${base}"><i class="fa-regular fa-trash-can"></i> Remove repo</button>` : ''}
+					<button type="button" class="sh-s-link" data-s-repo="${i}">Done</button>
 				</div>
 			</div>
 		</div>`;
@@ -336,32 +336,32 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 			h.proxied ? 'goes through proxychains' : '',
 			h.defaultOrgs?.length ? `default orgs for any repo: ${esc(h.defaultOrgs.join(', '))}` : '',
 		].filter(Boolean);
-		return `<div class="s-card s-host" data-field="${esc(base)}">
-			<div class="s-grid">
-				${field('Key', `<input type="text" class="s-input" value="${esc(k)}" aria-label="Host key" data-s-host-key="${esc(k)}"${saved || !listEditable ? ' readonly' : ''}>`, '', saved ? 'Logins, repos and review teams name the host by this key.' : 'Short, for example "ghe". Letters, digits, - and _.')}
+		return `<div class="sh-s-card sh-s-host" data-field="${esc(base)}">
+			<div class="sh-s-grid">
+				${field('Key', `<input type="text" class="sh-s-input" value="${esc(k)}" aria-label="Host key" data-s-host-key="${esc(k)}"${saved || !listEditable ? ' readonly' : ''}>`, '', saved ? 'Logins, repos and review teams name the host by this key.' : 'Short, for example "ghe". Letters, digits, - and _.')}
 				${field('Host name', input(`${base}/hostname`, h.hostname, { placeholder: 'github.com' }), fieldErrors(`${base}/hostname`))}
 				${field('Label', input(`${base}/label`, h.label ?? '', { placeholder: 'GitHub' }), fieldErrors(`${base}/label`), 'Shown next to logins and repos.')}
 				${field(`${loaded!.deployment.aiReviewLabel} bot`, input(`${base}/bot`, h.bot ?? '', { kind: 'nullable', placeholder: 'none' }), fieldErrors(`${base}/bot`), 'The default for every org on this host. Leave it empty for none.')}
 			</div>
-			<div class="s-overrides" data-field="${esc(base)}/botsByOwner">
-				<div class="s-overrides-head"><strong>Bots per org</strong><span class="s-hint">An org (or user) whose repos have another ${esc(loaded!.deployment.aiReviewLabel)} bot, or none.</span></div>
+			<div class="sh-s-overrides" data-field="${esc(base)}/botsByOwner">
+				<div class="sh-s-overrides-head"><strong>Bots per org</strong><span class="sh-s-hint">An org (or user) whose repos have another ${esc(loaded!.deployment.aiReviewLabel)} bot, or none.</span></div>
 				${Object.entries(byOwner)
 					.map(([owner, bot]) => {
 						const ptr = toPointer(['deployment', 'hosts', k, 'botsByOwner', owner]);
-						return `<div class="s-override" data-field="${esc(ptr)}">
-							<input type="text" class="s-input" aria-label="Org" placeholder="org" value="${esc(owner)}" data-s-org-key="${esc(owner)}" data-host="${esc(k)}"${ownersEditable ? '' : ' disabled'}>
-							<i class="fa-solid fa-arrow-right s-muted" aria-hidden="true"></i>
-							<input type="text" class="s-input" aria-label="Bot for ${esc(owner)}" placeholder="none" value="${esc(bot ?? '')}" data-path="${esc(ptr)}" data-kind="nullable"${ownersEditable ? '' : ' disabled'}>
-							${ownersEditable ? `<button type="button" class="s-icon" aria-label="Remove ${esc(owner)}" data-s-org-remove="${esc(owner)}" data-host="${esc(k)}"><i class="fa-solid fa-xmark"></i></button>` : ''}
+						return `<div class="sh-s-override" data-field="${esc(ptr)}">
+							<input type="text" class="sh-s-input" aria-label="Org" placeholder="org" value="${esc(owner)}" data-s-org-key="${esc(owner)}" data-host="${esc(k)}"${ownersEditable ? '' : ' disabled'}>
+							<i class="fa-solid fa-arrow-right sh-s-muted" aria-hidden="true"></i>
+							<input type="text" class="sh-s-input" aria-label="Bot for ${esc(owner)}" placeholder="none" value="${esc(bot ?? '')}" data-path="${esc(ptr)}" data-kind="nullable"${ownersEditable ? '' : ' disabled'}>
+							${ownersEditable ? `<button type="button" class="sh-s-icon" aria-label="Remove ${esc(owner)}" data-s-org-remove="${esc(owner)}" data-host="${esc(k)}"><i class="fa-solid fa-xmark"></i></button>` : ''}
 							${fieldErrors(ptr)}
 						</div>`;
 					})
 					.join('')}
-				${ownersEditable ? `<button type="button" class="s-link" data-s-org-add="${esc(k)}"><i class="fa-solid fa-plus"></i> Add an org</button>` : ''}
+				${ownersEditable ? `<button type="button" class="sh-s-link" data-s-org-add="${esc(k)}"><i class="fa-solid fa-plus"></i> Add an org</button>` : ''}
 			</div>
 			${fieldErrors(base)}${fieldErrors(`${base}/botsByOwner`)}
-			${fileOnly.length ? `<p class="s-hint"><i class="fa-solid fa-lock"></i> In config.json: ${fileOnly.join(', ')}. Removing the host, or giving it another key, removes these settings.</p>` : ''}
-			${listEditable ? `<div class="s-row-actions"><button type="button" class="s-danger" data-s-host-remove="${esc(k)}"><i class="fa-regular fa-trash-can"></i> Remove host</button></div>` : ''}
+			${fileOnly.length ? `<p class="sh-s-hint"><i class="fa-solid fa-lock"></i> In config.json: ${fileOnly.join(', ')}. Removing the host, or giving it another key, removes these settings.</p>` : ''}
+			${listEditable ? `<div class="sh-s-row-actions"><button type="button" class="sh-s-danger" data-s-host-remove="${esc(k)}"><i class="fa-regular fa-trash-can"></i> Remove host</button></div>` : ''}
 		</div>`;
 	}
 
@@ -372,26 +372,26 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 		const editable = hostsEditable();
 		const listReason = meta('/deployment/hosts').reason;
 		const hosts = editable
-			? `${listReason ? `<p class="s-muted"><i class="fa-solid fa-lock"></i> ${esc(listReason)}</p>` : ''}
+			? `${listReason ? `<p class="sh-s-muted"><i class="fa-solid fa-lock"></i> ${esc(listReason)}</p>` : ''}
 				${fieldErrors('/deployment/hosts')}
-				<div class="s-hosts">${hostKeys().map(hostCard).join('')}</div>
-				${meta('/deployment/hosts').editable ? '<button type="button" class="s-add" data-s-host-add><i class="fa-solid fa-plus"></i> Add a host</button>' : ''}`
-			: `<div class="s-cards">${Object.entries(d.hosts)
+				<div class="sh-s-hosts">${hostKeys().map(hostCard).join('')}</div>
+				${meta('/deployment/hosts').editable ? '<button type="button" class="sh-s-add" data-s-host-add><i class="fa-solid fa-plus"></i> Add a host</button>' : ''}`
+			: `<div class="sh-s-cards">${Object.entries(d.hosts)
 					.map(
-						([k, h]) => `<div class="s-card">
-						<div class="s-card-title">${esc(h.label || k)} <code>${esc(k)}</code></div>
-						<dl class="s-dl"><dt>Hostname</dt><dd>${esc(h.hostname)}</dd><dt>AI-review bot</dt><dd>${esc(h.bot ?? '—')}</dd>${Object.entries(h.botsByOwner ?? {})
+						([k, h]) => `<div class="sh-s-card">
+						<div class="sh-s-card-title">${esc(h.label || k)} <code>${esc(k)}</code></div>
+						<dl class="sh-s-dl"><dt>Hostname</dt><dd>${esc(h.hostname)}</dd><dt>AI-review bot</dt><dd>${esc(h.bot ?? '—')}</dd>${Object.entries(h.botsByOwner ?? {})
 							.map(([owner, bot]) => `<dt>Bot for ${esc(owner)}</dt><dd>${esc(bot ?? 'none')}</dd>`)
 							.join('')}<dt>Row refresh floor</dt><dd>${h.rowRefreshFloorMs ? `${esc(Math.round(h.rowRefreshFloorMs / 1000))}s` : 'default'}</dd>${h.defaultOrgs?.length ? `<dt>Default orgs</dt><dd>${esc(h.defaultOrgs.join(', '))}</dd>` : ''}</dl>
 					</div>`
 					)
 					.join('')}</div>`;
 		const reason = meta('/deployment/limits').reason;
-		return `<h3 class="s-subhead">GitHub hosts</h3>
+		return `<h3 class="sh-s-subhead">GitHub hosts</h3>
 		${hosts}
-		<h3 class="s-subhead">This server</h3>
-		${reason ? `<p class="s-muted"><i class="fa-solid fa-lock"></i> ${esc(reason)}</p>` : ''}
-		<dl class="s-dl">
+		<h3 class="sh-s-subhead">This server</h3>
+		${reason ? `<p class="sh-s-muted"><i class="fa-solid fa-lock"></i> ${esc(reason)}</p>` : ''}
+		<dl class="sh-s-dl">
 			<dt>Refresh mode</dt><dd><code>${esc(d.refresh)}</code></dd>
 			<dt>AI-review label</dt><dd>${esc(d.aiReviewLabel)}</dd>
 			<dt>People</dt><dd>${limit(l.maxPeople)}</dd>
@@ -415,10 +415,10 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 			? []
 			: [...new Set(ids.map((id) => id.host))].filter((h) => !Object.hasOwn(draft!.personal.anyRepo ?? {}, h) && defaultScope(scopeConfig(), h) !== null);
 		const warning = narrows.length
-			? `<p class="s-hint"><i class="fa-solid fa-triangle-exclamation"></i> Adding a repo on ${esc(narrows.map(hostLabel).join(', '))} makes that host search only its listed repos, not its default orgs.</p>`
+			? `<p class="sh-s-hint"><i class="fa-solid fa-triangle-exclamation"></i> Adding a repo on ${esc(narrows.map(hostLabel).join(', '))} makes that host search only its listed repos, not its default orgs.</p>`
 			: '';
-		return `${warning}<div class="s-suggest"><span class="s-hint">Add more repos:</span>${ids
-			.map((id, i) => `<button type="button" class="chip-btn add" data-s-add-repo="${esc(repoKey(id))}" title="Track ${esc(`${id.owner}/${id.name}`)} on ${esc(hostLabel(id.host))}"><i class="fa-solid fa-plus"></i>${esc(labels[i]!)}</button>`)
+		return `${warning}<div class="sh-s-suggest"><span class="sh-s-hint">Add more repos:</span>${ids
+			.map((id, i) => `<button type="button" class="sh-chip-btn sh-add" data-s-add-repo="${esc(repoKey(id))}" title="Track ${esc(`${id.owner}/${id.name}`)} on ${esc(hostLabel(id.host))}"><i class="fa-solid fa-plus"></i>${esc(labels[i]!)}</button>`)
 			.join('')}</div>`;
 	}
 
@@ -443,7 +443,7 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 				items.forEach((e) => placed.add(e.path));
 				const label = `Any repo on ${hostLabel(h)}`;
 				const defaults = defaultOrgsOf(h);
-				const control = `<label class="s-switch"><input type="checkbox" role="switch" aria-label="${esc(label)}" data-s-anyrepo="${esc(h)}" ${on ? 'checked' : ''}${byDefault ? ' disabled' : lock}><span class="s-track"></span></label>`;
+				const control = `<label class="sh-s-switch"><input type="checkbox" role="switch" aria-label="${esc(label)}" data-s-anyrepo="${esc(h)}" ${on ? 'checked' : ''}${byDefault ? ' disabled' : lock}><span class="sh-s-track"></span></label>`;
 				const hint = byDefault
 					? `No repos are listed on this host, so it finds your team's PRs in its default orgs: ${byDefault.join(', ')}. Add a repo on this host to search only the listed repos.`
 					: "Find your team's PRs in any repo of the orgs you name, not only in the repos below. The repos below keep their settings.";
@@ -452,14 +452,14 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 					? field(
 							'In these orgs',
 							input(orgsPtr, (scopes[h]?.orgs ?? []).join(', '), { kind: 'list', placeholder: defaults.join(', ') || 'example-org, other-org' }),
-							fieldErrors(orgsPtr) + items.map((e) => `<p class="s-err" role="alert"><i class="fa-solid fa-circle-exclamation"></i>${esc(e.message)}</p>`).join(''),
+							fieldErrors(orgsPtr) + items.map((e) => `<p class="sh-s-err" role="alert"><i class="fa-solid fa-circle-exclamation"></i>${esc(e.message)}</p>`).join(''),
 							`Org or user names, separated by commas. At least one.${defaults.length ? ` This server's defaults: ${defaults.join(', ')}.` : ''}`
 						)
 					: '';
 				return toggleRow(control, label, hint, fieldErrors(base) + orgs);
 			})
 			.join('');
-		return `<h3 class="s-subhead">Where to find PRs</h3><div class="s-toggles">${rowsHtml}</div>${fieldErrors('/personal/anyRepo')}<h3 class="s-subhead">Repos</h3>`;
+		return `<h3 class="sh-s-subhead">Where to find PRs</h3><div class="sh-s-toggles">${rowsHtml}</div>${fieldErrors('/personal/anyRepo')}<h3 class="sh-s-subhead">Repos</h3>`;
 	}
 
 	function section(key: Section): string {
@@ -468,12 +468,12 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 			case 'you':
 				return youSection();
 			case 'people':
-				return `${fieldErrors('/personal/team')}<div class="s-rows">${p.team.map(personRow).join('')}</div>
-					${meta('/personal/team').editable ? '<button type="button" class="s-add" data-s-add="team"><i class="fa-solid fa-plus"></i> Add a person</button>' : ''}`;
+				return `${fieldErrors('/personal/team')}<div class="sh-s-rows">${p.team.map(personRow).join('')}</div>
+					${meta('/personal/team').editable ? '<button type="button" class="sh-s-add" data-s-add="team"><i class="fa-solid fa-plus"></i> Add a person</button>' : ''}`;
 			case 'repos':
 				// A server without the any-repo setting sends no `anyRepo`; it gets no switches.
-				return `${loaded!.personal.anyRepo !== undefined ? scopeSection() : ''}${fieldErrors('/personal/repos')}${p.repos.length ? `<div class="s-rows">${p.repos.map(repoRow).join('')}</div>` : `<p class="s-muted">${loaded!.personal.anyRepo !== undefined ? 'No repos listed. Hosts without any-repo orgs are not searched.' : 'No repos: PRs are found by author.'}</p>`}
-					${meta('/personal/repos').editable ? `<button type="button" class="s-add" data-s-add="repos"><i class="fa-solid fa-plus"></i> Add a repo</button>${suggestedRepos()}` : ''}`;
+				return `${loaded!.personal.anyRepo !== undefined ? scopeSection() : ''}${fieldErrors('/personal/repos')}${p.repos.length ? `<div class="sh-s-rows">${p.repos.map(repoRow).join('')}</div>` : `<p class="sh-s-muted">${loaded!.personal.anyRepo !== undefined ? 'No repos listed. Hosts without any-repo orgs are not searched.' : 'No repos: PRs are found by author.'}</p>`}
+					${meta('/personal/repos').editable ? `<button type="button" class="sh-s-add" data-s-add="repos"><i class="fa-solid fa-plus"></i> Add a repo</button>${suggestedRepos()}` : ''}`;
 			case 'review':
 				return hostKeys()
 					.map((h) => {
@@ -484,21 +484,21 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 						return field(
 							hostLabel(h),
 							input(ptr, (Object.hasOwn(p.reviewTeams, h) ? p.reviewTeams[h]! : []).join(', '), { kind: 'list', placeholder: 'org/team, org/other-team' }),
-							fieldErrors(ptr) + items.map((e) => `<p class="s-err" role="alert"><i class="fa-solid fa-circle-exclamation"></i>${esc(e.message)}</p>`).join(''),
+							fieldErrors(ptr) + items.map((e) => `<p class="sh-s-err" role="alert"><i class="fa-solid fa-circle-exclamation"></i>${esc(e.message)}</p>`).join(''),
 							'As org/team, separated by commas.'
 						);
 					})
 					.join('');
 			case 'linear':
-				return `${toggleRow(`<label class="s-switch"><input type="checkbox" role="switch" aria-label="Link Linear tickets" data-s-linear ${p.linear ? 'checked' : ''}${disabled('/personal/linear')}><span class="s-track"></span></label>`, 'Link Linear tickets', 'Keys such as ABC-123 become links.')}
+				return `${toggleRow(`<label class="sh-s-switch"><input type="checkbox" role="switch" aria-label="Link Linear tickets" data-s-linear ${p.linear ? 'checked' : ''}${disabled('/personal/linear')}><span class="sh-s-track"></span></label>`, 'Link Linear tickets', 'Keys such as ABC-123 become links.')}
 					${
 						p.linear
-							? `<div class="s-grid">${field('Workspace', input('/personal/linear/workspace', p.linear.workspace, { placeholder: 'acme' }), fieldErrors('/personal/linear/workspace'), 'The slug in your Linear URLs.')}${field('Team keys', input('/personal/linear/keys', p.linear.keys.join(', '), { kind: 'list', placeholder: 'ENG, OPS' }), fieldErrors('/personal/linear/keys'), 'Separated by commas.')}</div>`
+							? `<div class="sh-s-grid">${field('Workspace', input('/personal/linear/workspace', p.linear.workspace, { placeholder: 'acme' }), fieldErrors('/personal/linear/workspace'), 'The slug in your Linear URLs.')}${field('Team keys', input('/personal/linear/keys', p.linear.keys.join(', '), { kind: 'list', placeholder: 'ENG, OPS' }), fieldErrors('/personal/linear/keys'), 'Separated by commas.')}</div>`
 							: ''
 					}
 					${fieldErrors('/personal/linear')}`;
 			case 'features':
-				return `<div class="s-toggles">${FEATURES.map((f) => {
+				return `<div class="sh-s-toggles">${FEATURES.map((f) => {
 					const ptr = `/personal/features/${f}`;
 					const [label, hint] = FEATURE_TEXT[f];
 					const m = meta(ptr);
@@ -511,8 +511,8 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 
 	function render(): void {
 		if (!loaded || !draft) {
-			dialog.innerHTML = `<div class="s-loading"><div class="s-head"><h2 id="settings-title">Settings</h2><button type="button" class="icon-btn" data-s-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
-				<div class="s-body">${notice ? `<div class="s-notice ${notice.kind}">${notice.html}</div>` : '<p class="s-muted">Loading…</p>'}</div></div>`;
+			dialog.innerHTML = `<div class="sh-s-loading"><div class="sh-s-head"><h2 id="settings-title">Settings</h2><button type="button" class="sh-icon-btn" data-s-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+				<div class="sh-s-body">${notice ? `<div class="sh-s-notice sh-${notice.kind}">${notice.html}</div>` : '<p class="sh-s-muted">Loading…</p>'}</div></div>`;
 			return;
 		}
 		// After a refused save, open the section, and the person or repo, of the first error.
@@ -530,47 +530,47 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 		// Errors of this section that no field showed (for example, of a removed row) show at the top.
 		const loose = errors.filter((e) => sectionOf(e.path) === view.section && !placed.has(e.path));
 		const counts: Partial<Record<Section, string>> = { people: String(p.team.length), repos: String(p.repos.length), linear: p.linear ? 'on' : 'off' };
-		const scroller = dialog.querySelector('.s-body');
+		const scroller = dialog.querySelector('.sh-s-body');
 		const top = scroller?.scrollTop ?? 0;
 		const sameSection = dialog.dataset.section === view.section;
 		dialog.innerHTML = `
-			<form method="dialog" class="s-form" novalidate>
+			<form method="dialog" class="sh-s-form" novalidate>
 				<datalist id="s-author-ids">${p.team.map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</datalist>
-				<nav class="s-rail" aria-label="Settings sections">
-					<div class="s-rail-title">Settings</div>
+				<nav class="sh-s-rail" aria-label="Settings sections">
+					<div class="sh-s-rail-title">Settings</div>
 					${SECTIONS.map(([k, l, ic]) => {
 						const n = errors.filter((e) => sectionOf(e.path) === k).length;
 						const on = k === view.section;
-						return `<button type="button" class="s-nav${on ? ' on' : ''}" data-s-section="${k}"${on ? ' aria-current="page"' : ''}>
+						return `<button type="button" class="sh-s-nav${on ? ' sh-on' : ''}" data-s-section="${k}"${on ? ' aria-current="page"' : ''}>
 							<i class="fa-solid ${ic}"></i><span>${esc(l)}</span>
-							${n ? `<span class="s-errcount" title="${n} to fix">${n}</span>` : counts[k] ? `<span class="s-count">${esc(counts[k])}</span>` : k === 'server' && !hostsEditable() ? '<i class="fa-solid fa-lock s-lock" title="Read-only"></i>' : ''}
+							${n ? `<span class="sh-s-errcount" title="${n} to fix">${n}</span>` : counts[k] ? `<span class="sh-s-count">${esc(counts[k])}</span>` : k === 'server' && !hostsEditable() ? '<i class="fa-solid fa-lock sh-s-lock" title="Read-only"></i>' : ''}
 						</button>`;
 					}).join('')}
-					<p class="s-rail-foot">Bells, filters, sort and the refresh interval stay in this browser.</p>
+					<p class="sh-s-rail-foot">Bells, filters, sort and the refresh interval stay in this browser.</p>
 				</nav>
-				<div class="s-main">
-					<header class="s-head">
+				<div class="sh-s-main">
+					<header class="sh-s-head">
 						<div><h2 id="settings-title"><i class="fa-solid ${icon}"></i> ${esc(label)}</h2><p>${esc(blurb)}</p></div>
-						<button type="button" class="icon-btn" data-s-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+						<button type="button" class="sh-icon-btn" data-s-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
 					</header>
-					<div class="s-body">
-						${loaded.problems?.length ? `<div class="s-notice error"><strong>The server kept its last good settings.</strong><ul>${loaded.problems.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
-						${notice ? `<div class="s-notice ${notice.kind}">${notice.html}</div>` : ''}
-						${loose.length ? `<div class="s-notice error"><ul>${loose.map((e) => `<li><code>${esc(e.path)}</code> ${esc(e.message)}</li>`).join('')}</ul></div>` : ''}
+					<div class="sh-s-body">
+						${loaded.problems?.length ? `<div class="sh-s-notice sh-error"><strong>The server kept its last good settings.</strong><ul>${loaded.problems.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+						${notice ? `<div class="sh-s-notice sh-${notice.kind}">${notice.html}</div>` : ''}
+						${loose.length ? `<div class="sh-s-notice sh-error"><ul>${loose.map((e) => `<li><code>${esc(e.path)}</code> ${esc(e.message)}</li>`).join('')}</ul></div>` : ''}
 						${content}
 					</div>
-					<footer class="s-foot">
-						<button type="button" class="chip-btn" data-s-export title="Download your saved settings as a file, to import here or on another Shepherd"><i class="fa-solid fa-download"></i> Export</button>
-						<button type="button" class="chip-btn" data-s-import title="Load settings from an exported file. You review them, then save."><i class="fa-solid fa-upload"></i> Import</button>
-						<span class="s-dirty" data-s-dirty${dirty() ? '' : ' hidden'}><i class="fa-solid fa-circle"></i> Unsaved changes</span>
-						<span class="s-spacer"></span>
-						<button type="button" class="chip-btn" data-s-close>Cancel</button>
-						<button type="submit" class="chip-btn on" ${busy ? 'disabled' : ''}>${busy ? 'Saving…' : 'Save'}</button>
+					<footer class="sh-s-foot">
+						<button type="button" class="sh-chip-btn" data-s-export title="Download your saved settings as a file, to import here or on another Shepherd"><i class="fa-solid fa-download"></i> Export</button>
+						<button type="button" class="sh-chip-btn" data-s-import title="Load settings from an exported file. You review them, then save."><i class="fa-solid fa-upload"></i> Import</button>
+						<span class="sh-s-dirty" data-s-dirty${dirty() ? '' : ' hidden'}><i class="fa-solid fa-circle"></i> Unsaved changes</span>
+						<span class="sh-s-spacer"></span>
+						<button type="button" class="sh-chip-btn" data-s-close>Cancel</button>
+						<button type="submit" class="sh-chip-btn sh-on" ${busy ? 'disabled' : ''}>${busy ? 'Saving…' : 'Save'}</button>
 					</footer>
 				</div>
 			</form>`;
 		// Keep the place in a section across renders (an add, a row that opens), but start a new section at the top.
-		const body = dialog.querySelector('.s-body');
+		const body = dialog.querySelector('.sh-s-body');
 		if (body && sameSection) body.scrollTop = top;
 		dialog.dataset.section = view.section;
 	}
@@ -680,7 +680,7 @@ export function createSettingsPanel({ root, api, onSaved, seenRepos }: SettingsP
 				const fresh = err.settings;
 				notice = {
 					kind: 'error',
-					html: `<strong>${esc(err.error || 'The settings changed somewhere else.')}</strong> <button type="button" class="chip-btn" data-s-reload>Load the current settings</button> (your changes here are lost)`,
+					html: `<strong>${esc(err.error || 'The settings changed somewhere else.')}</strong> <button type="button" class="sh-chip-btn" data-s-reload>Load the current settings</button> (your changes here are lost)`,
 				};
 				dialog.dataset.fresh = JSON.stringify(fresh);
 			} else {
