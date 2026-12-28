@@ -428,13 +428,13 @@ function avatar(login: string, host: string): string {
 	const gh = m ? (dotcom ? m.logins[dotcom] : undefined) : isDotcom(host) ? login : undefined;
 	const title = esc(m?.name || login);
 	if (gh) {
-		return `<img class="avatar" src="https://github.com/${encodeURIComponent(gh)}.png?size=64" alt="" title="${title}" loading="lazy" data-login="${esc(login)}">`;
+		return `<img class="sh-avatar" src="https://github.com/${encodeURIComponent(gh)}.png?size=64" alt="" title="${title}" loading="lazy" data-login="${esc(login)}">`;
 	}
 	return initialsAvatar(login);
 }
 
 function initialsAvatar(login: string): string {
-	return `<span class="avatar" style="--avatar-bg:hsl(${hue(login)} 45% 48%)" title="${esc(member(login)?.name || login)}">${esc(initials(login))}</span>`;
+	return `<span class="sh-avatar" style="--avatar-bg:hsl(${hue(login)} 45% 48%)" title="${esc(member(login)?.name || login)}">${esc(initials(login))}</span>`;
 }
 
 // Replace broken avatar images with initials.
@@ -442,14 +442,14 @@ ROOT.addEventListener(
 	'error',
 	(e) => {
 		const img = e.target;
-		if (img instanceof HTMLImageElement && img.classList.contains('avatar')) {
+		if (img instanceof HTMLImageElement && img.classList.contains('sh-avatar')) {
 			img.outerHTML = initialsAvatar(img.dataset.login || '?');
 		}
 	},
 	true
 );
 
-const skel = (w: number): string => `<span class="skel" style="width:${w}px"></span>`;
+const skel = (w: number): string => `<span class="sh-skel" style="width:${w}px"></span>`;
 
 // ---------------------------------------------------------------------------
 // Row model
@@ -508,23 +508,23 @@ function isDormant(row: Row): boolean {
 
 function createRow(light: LightPr): Row {
 	const root = document.createElement('div');
-	root.className = 'row';
+	root.className = 'sh-row';
 	root.dataset.key = light.key;
 	// data-label names each cell when the columns stack into cards on narrow screens.
 	root.innerHTML = `
-		<div class="c-pr"></div>
-		<div class="c-wait" data-label="Waiting on"></div>
-		<div class="c-appr" data-label="Approvals"></div>
-		<div class="c-bot" data-label="${esc(cfg.aiReviewLabel)}"></div>
-		<div class="c-ppl" data-label="Participants"></div>
-		<div class="c-status" data-label="Status"></div>
-		<div class="c-upd" data-label="Updated"></div>`;
+		<div class="sh-c-pr"></div>
+		<div class="sh-c-wait" data-label="Waiting on"></div>
+		<div class="sh-c-appr" data-label="Approvals"></div>
+		<div class="sh-c-bot" data-label="${esc(cfg.aiReviewLabel)}"></div>
+		<div class="sh-c-ppl" data-label="Participants"></div>
+		<div class="sh-c-status" data-label="Status"></div>
+		<div class="sh-c-upd" data-label="Updated"></div>`;
 	const q = (c: string): HTMLElement => $(c, root);
 	return {
 		key: light.key,
 		light,
 		detail: null,
-		el: { root, pr: q('.c-pr'), wait: q('.c-wait'), appr: q('.c-appr'), bot: q('.c-bot'), ppl: q('.c-ppl'), status: q('.c-status'), upd: q('.c-upd') },
+		el: { root, pr: q('.sh-c-pr'), wait: q('.sh-c-wait'), appr: q('.sh-c-appr'), bot: q('.sh-c-bot'), ppl: q('.sh-c-ppl'), status: q('.sh-c-status'), upd: q('.sh-c-upd') },
 		html: {},
 		fetching: false,
 		queued: false,
@@ -547,10 +547,10 @@ function setCell(row: Row, name: CellName, html: string, flash = true): void {
 	const el = row.el[name];
 	el.innerHTML = html;
 	row.html[name] = html;
-	if (flash && prev !== undefined && !prev.includes('class="skel"')) {
-		el.classList.remove('flash');
+	if (flash && prev !== undefined && !prev.includes('class="sh-skel"')) {
+		el.classList.remove('sh-flash');
 		void el.offsetWidth; // restart the animation
-		el.classList.add('flash');
+		el.classList.add('sh-flash');
 	}
 }
 
@@ -575,7 +575,7 @@ const PUSH_POLICY_ICONS = {
 function pushPolicyPill(l: LightPr): string {
 	const p = resolvePushPolicy(cfg, { host: l.host, owner: l.owner, repo: l.repo, author: l.author.login, fork: l.fork });
 	if (!p.policy || p.source === 'own') return '';
-	return `<span class="push-pill ${p.policy}" title="${esc(p.instruction)}"><i class="${PUSH_POLICY_ICONS[p.policy]}"></i>${PUSH_POLICY_LABELS[p.policy]}</span>`;
+	return `<span class="sh-push-pill sh-${p.policy}" title="${esc(p.instruction)}"><i class="${PUSH_POLICY_ICONS[p.policy]}"></i>${PUSH_POLICY_LABELS[p.policy]}</span>`;
 }
 
 function cellPr(row: Row): string {
@@ -587,22 +587,22 @@ function cellPr(row: Row): string {
 
 	const meta: string[] = [];
 	meta.push(
-		`<span class="repo-pill" title="${esc(cfg.hosts[l.host]?.hostname)}/${esc(l.owner)}/${esc(l.repo)}"><i class="${repoIcon}"></i>${esc(repoShort(l.host, l.owner, l.repo))}</span>`
+		`<span class="sh-repo-pill" title="${esc(cfg.hosts[l.host]?.hostname)}/${esc(l.owner)}/${esc(l.repo)}"><i class="${repoIcon}"></i>${esc(repoShort(l.host, l.owner, l.repo))}</span>`
 	);
-	meta.push(`<a class="num" href="${esc(l.url)}" target="_blank" rel="noopener" title="Open ${esc(l.owner)}/${esc(l.repo)}#${l.number}">#${l.number}</a>`);
+	meta.push(`<a class="sh-num" href="${esc(l.url)}" target="_blank" rel="noopener" title="Open ${esc(l.owner)}/${esc(l.repo)}#${l.number}">#${l.number}</a>`);
 	if (row.depth === 0 || member(l.author.login) === null || !sameAuthorAsParent(row)) {
-		meta.push(`<span class="meta-item" title="Author: ${esc(member(l.author.login)?.name || l.author.login)}">${avatar(l.author.login, l.host)}${esc(displayName(l.author.login))}</span>`);
+		meta.push(`<span class="sh-meta-item" title="Author: ${esc(member(l.author.login)?.name || l.author.login)}">${avatar(l.author.login, l.host)}${esc(displayName(l.author.login))}</span>`);
 	}
 	const labels = labelMatch(l)?.labels;
-	if (labels?.length) meta.push(`<span class="meta-item" title="${esc(labels.join(' + '))}"><i class="fa-solid fa-tags" aria-label="Matches GitHub labels"></i></span>`);
+	if (labels?.length) meta.push(`<span class="sh-meta-item" title="${esc(labels.join(' + '))}"><i class="fa-solid fa-tags" aria-label="Matches GitHub labels"></i></span>`);
 	meta.push(pushPolicyPill(l));
 	for (const k of linearKeys(row)) {
-		meta.push(`<a class="linear" href="${esc(linearUrl(k))}" target="_blank" rel="noopener" title="Open ${esc(k)} in Linear"><i class="fa-solid fa-ticket"></i>${esc(k)}</a>`);
+		meta.push(`<a class="sh-linear" href="${esc(linearUrl(k))}" target="_blank" rel="noopener" title="Open ${esc(k)} in Linear"><i class="fa-solid fa-ticket"></i>${esc(k)}</a>`);
 	}
 	meta.push(...herdrChips(row));
 	meta.push(...assocChips(row));
 	if (row.depth === 0 && !DEFAULT_BRANCHES.has(l.baseRefName) && !d?.parent) {
-		meta.push(`<span class="branch" title="Base branch"><i class="fa-solid fa-code-branch"></i> ${esc(l.baseRefName)}</span>`);
+		meta.push(`<span class="sh-branch" title="Base branch"><i class="fa-solid fa-code-branch"></i> ${esc(l.baseRefName)}</span>`);
 	}
 
 	const stackSize = stackOf(row).length;
@@ -612,11 +612,11 @@ function cellPr(row: Row): string {
 			: `${state} · Click to copy the URL`;
 
 	return `
-		<div class="title-line">
-			<button class="state-ico ${state}" data-copy="${esc(row.key)}" title="${esc(copyTitle)}" aria-label="${esc(copyTitle)}"><i class="ico-state ${icon}"></i><i class="ico-copy fa-regular fa-copy"></i></button>
-			<a class="pr-title" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.title)}">${esc(l.title)}</a>
+		<div class="sh-title-line">
+			<button class="sh-state-ico sh-${state}" data-copy="${esc(row.key)}" title="${esc(copyTitle)}" aria-label="${esc(copyTitle)}"><i class="sh-ico-state ${icon}"></i><i class="sh-ico-copy fa-regular fa-copy"></i></button>
+			<a class="sh-pr-title" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.title)}">${esc(l.title)}</a>
 		</div>
-		<div class="pr-meta">${meta.join('')}</div>`;
+		<div class="sh-pr-meta">${meta.join('')}</div>`;
 }
 
 const MOD_KEY = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
@@ -640,24 +640,24 @@ async function copyPrUrls(button: HTMLElement, key: string, onlyThis: boolean): 
 	} catch {
 		ok = copyWithTextarea(text);
 	}
-	const icon = button.querySelector('.ico-copy');
+	const icon = button.querySelector('.sh-ico-copy');
 	if (!icon) return;
 	const before = icon.className;
 	icon.className = ok ? 'fa-solid fa-check' : 'fa-solid fa-triangle-exclamation';
-	button.classList.add(ok ? 'copied' : 'copy-failed');
+	button.classList.add(ok ? 'sh-copied' : 'sh-copy-failed');
 	const tip = showCopyTip(button, ok ? (urls.length > 1 ? `Copied ${urls.length} URLs` : 'Copied') : 'Copy failed');
 	setTimeout(() => {
 		icon.className = before;
-		button.classList.remove('copied', 'copy-failed');
+		button.classList.remove('sh-copied', 'sh-copy-failed');
 		tip.remove();
 	}, 1400);
 }
 
 /** A fixed tooltip at the end of the mount element (so no cell or card clips it), kept inside the viewport. */
 function showCopyTip(anchor: HTMLElement, text: string): HTMLElement {
-	ROOT.querySelector('.copy-tip')?.remove();
+	ROOT.querySelector('.sh-copy-tip')?.remove();
 	const tip = document.createElement('div');
-	tip.className = 'copy-tip';
+	tip.className = 'sh-copy-tip';
 	tip.setAttribute('role', 'status');
 	tip.textContent = text;
 	ROOT.appendChild(tip);
@@ -709,7 +709,7 @@ function assocChips(row: Row): string[] {
 	const chip = (key: string, url: string, label: string, title: string, extra = ''): string => {
 		const r = tracked(key);
 		const st = r?.detail?.state === 'MERGED' ? 'merged' : r ? 'open' : '';
-		return `<a class="assoc" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(title)}">${extra}<span class="dot ${st}"></span>${esc(label)}</a>`;
+		return `<a class="sh-assoc" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(title)}">${extra}<span class="sh-dot ${st ? `sh-${st}` : ''}"></span>${esc(label)}</a>`;
 	};
 
 	if (d?.parent) {
@@ -745,7 +745,7 @@ function assocChips(row: Row): string[] {
 		}
 	}
 	const all = [...chips.values()];
-	if (all.length > 5) return [...all.slice(0, 5), `<span class="assoc" title="${all.length - 5} more related pull requests">+${all.length - 5}</span>`];
+	if (all.length > 5) return [...all.slice(0, 5), `<span class="sh-assoc" title="${all.length - 5} more related pull requests">+${all.length - 5}</span>`];
 	return all;
 }
 
@@ -754,37 +754,37 @@ function cellWait(row: Row): string {
 	const host = row.light.host;
 	if (!d) {
 		return row.light.requestedFor.includes(cfg.me)
-			? `<span class="you-pill" title="Your review is requested">${avatar(loginOn(meMember(), host) ?? '', host)}You</span>`
+			? `<span class="sh-you-pill" title="Your review is requested">${avatar(loginOn(meMember(), host) ?? '', host)}You</span>`
 			: skel(70);
 	}
 	const parts: string[] = [];
 	const users = [...d.requested.users].sort((a, b) => Number(isMe(b.login, host)) - Number(isMe(a.login, host)));
 	for (const u of users) {
 		if (isMe(u.login, host)) {
-			parts.push(`<span class="you-pill" title="Your review is requested">${avatar(u.login, host)}You</span>`);
+			parts.push(`<span class="sh-you-pill" title="Your review is requested">${avatar(u.login, host)}You</span>`);
 			continue;
 		}
 		const m = member(u.login);
 		const watched = m && reviewers().includes(m.id);
-		parts.push(`<span class="avatar-wrap ${watched ? 'watch' : ''}" title="${esc(m?.name || u.name || u.login)}">${avatar(u.login, host)}</span>`);
+		parts.push(`<span class="sh-avatar-wrap ${watched ? 'sh-watch' : ''}" title="${esc(m?.name || u.name || u.login)}">${avatar(u.login, host)}</span>`);
 	}
 	// Beyond review requests: your team's request, your turn, and changes waiting on the author.
 	const mine = waitReasonsFor(row, cfg.me);
 	if (!mine.includes('requested') && mine.length) {
 		const why = mine.map((r) => WAIT_REASON_TEXT[r]).join('; ');
 		const icon = mine.includes('team') ? '<i class="fa-solid fa-users"></i>' : '';
-		parts.unshift(`<span class="you-pill" title="Waiting on you: ${esc(why)}">${avatar(loginOn(meMember(), host) ?? '', host)}You${icon}</span>`);
+		parts.unshift(`<span class="sh-you-pill" title="Waiting on you: ${esc(why)}">${avatar(loginOn(meMember(), host) ?? '', host)}You${icon}</span>`);
 	}
 	if (changesRequestedPending(d) && !isMe(d.author.login, host)) {
 		parts.push(
-			`<span class="author-pill" title="Changes requested; waiting on ${esc(member(d.author.login)?.name || d.author.login)} to push">${avatar(d.author.login, host)}Author</span>`
+			`<span class="sh-author-pill" title="Changes requested; waiting on ${esc(member(d.author.login)?.name || d.author.login)} to push">${avatar(d.author.login, host)}Author</span>`
 		);
 	}
 	const teams = d.requested.teams;
-	for (const t of teams.slice(0, 2)) parts.push(`<span class="team-chip" title="Team: ${esc(t.name)}"><i class="fa-solid fa-users"></i>${esc(t.slug)}</span>`);
-	if (teams.length > 2) parts.push(`<span class="team-chip" title="${esc(teams.slice(2).map((t) => t.slug).join(', '))}">+${teams.length - 2}</span>`);
-	if (!parts.length) return `<span class="muted" title="No review is requested">—</span>`;
-	return `<div class="stack">${parts.join('')}</div>`;
+	for (const t of teams.slice(0, 2)) parts.push(`<span class="sh-team-chip" title="Team: ${esc(t.name)}"><i class="fa-solid fa-users"></i>${esc(t.slug)}</span>`);
+	if (teams.length > 2) parts.push(`<span class="sh-team-chip" title="${esc(teams.slice(2).map((t) => t.slug).join(', '))}">+${teams.length - 2}</span>`);
+	if (!parts.length) return `<span class="sh-muted" title="No review is requested">—</span>`;
+	return `<div class="sh-stack">${parts.join('')}</div>`;
 }
 
 function cellApprovals(row: Row): string {
@@ -793,42 +793,42 @@ function cellApprovals(row: Row): string {
 	const host = row.light.host;
 	const approved = d.reviews.filter((r) => r.state === 'APPROVED');
 	const changes = d.reviews.filter((r) => r.state === 'CHANGES_REQUESTED');
-	if (!approved.length && !changes.length) return `<span class="muted" title="Nobody approved or requested changes yet">None yet</span>`;
+	if (!approved.length && !changes.length) return `<span class="sh-muted" title="Nobody approved or requested changes yet">None yet</span>`;
 	const badge = (r: PrDetail['reviews'][number]): string => {
 		const ok = r.state === 'APPROVED';
 		const who = esc(member(r.login)?.name || r.login);
 		const verb = ok ? 'approved' : 'requested changes';
-		return `<span class="avatar-wrap ${isMe(r.login, host) ? 'you' : ''}" title="${who} ${verb} ${esc(relTime(r.submittedAt))}">${avatar(r.login, host)}<span class="badge ${ok ? 'ok' : 'bad'}"><i class="fa-solid ${ok ? 'fa-check' : 'fa-xmark'}"></i></span></span>`;
+		return `<span class="sh-avatar-wrap ${isMe(r.login, host) ? 'sh-you' : ''}" title="${who} ${verb} ${esc(relTime(r.submittedAt))}">${avatar(r.login, host)}<span class="sh-badge ${ok ? 'sh-ok' : 'sh-bad'}"><i class="fa-solid ${ok ? 'fa-check' : 'fa-xmark'}"></i></span></span>`;
 	};
 	const all = [...approved, ...changes];
 	const said = all.map((r) => `${member(r.login)?.name || r.login} ${r.state === 'APPROVED' ? 'approved' : 'requested changes'}`).join(', ');
 	const names =
 		all.length <= 2
-			? `<span class="appr-names" title="${esc(said)}">${all.map((r) => esc(isMe(r.login, host) ? 'You' : displayName(r.login))).join(', ')}</span>`
-			: `<span class="appr-names" title="${esc(said)}">${approved.length} approved${changes.length ? `, ${changes.length} changes` : ''}</span>`;
-	return `<div class="stack">${all.map(badge).join('')}${names}</div>`;
+			? `<span class="sh-appr-names" title="${esc(said)}">${all.map((r) => esc(isMe(r.login, host) ? 'You' : displayName(r.login))).join(', ')}</span>`
+			: `<span class="sh-appr-names" title="${esc(said)}">${approved.length} approved${changes.length ? `, ${changes.length} changes` : ''}</span>`;
+	return `<div class="sh-stack">${all.map(badge).join('')}${names}</div>`;
 }
 
 function cellBot(row: Row): string {
 	const { host, owner, repo } = row.light;
-	if (!reviewBot(cfg, host, owner)) return `<span class="muted" title="No ${esc(cfg.aiReviewLabel)} bot for ${esc(owner)} on ${esc(cfg.hosts[host]?.hostname)}">n/a</span>`;
+	if (!reviewBot(cfg, host, owner)) return `<span class="sh-muted" title="No ${esc(cfg.aiReviewLabel)} bot for ${esc(owner)} on ${esc(cfg.hosts[host]?.hostname)}">n/a</span>`;
 	const d = row.detail;
 	if (!d) return skel(48);
 	const b = d.bot;
 	// The review is older than the newest commit: a new one may be on its way, so "Clear" would say too much.
 	const behind = b?.current === false ? `Last ${cfg.aiReviewLabel} ${relTime(b.reviewedAt)}, newest commit ${relTime(d.lastCommitAt)}: the review does not cover the head` : '';
-	if (b && !b.open && behind) return `<span class="bot-behind" title="${esc(behind)}"><i class="fa-solid fa-clock-rotate-left"></i>Behind</span>`;
-	if (!b || !b.open) return `<span class="bot-clear" title="No unresolved ${esc(cfg.aiReviewLabel)} threads"><i class="fa-solid fa-circle-check"></i>Clear</span>`;
+	if (b && !b.open && behind) return `<span class="sh-bot-behind" title="${esc(behind)}"><i class="fa-solid fa-clock-rotate-left"></i>Behind</span>`;
+	if (!b || !b.open) return `<span class="sh-bot-clear" title="No unresolved ${esc(cfg.aiReviewLabel)} threads"><i class="fa-solid fa-circle-check"></i>Clear</span>`;
 	const minor = b.open - b.blocking;
 	// Only repeat the numbers when the total is split across both kinds.
 	const both = b.blocking && minor;
 	const split = [
-		b.blocking ? `<span class="sev block" title="${b.blocking} medium or higher, not nits">${both ? `${b.blocking} ` : ''}fix</span>` : '',
-		minor ? `<span class="sev minor" title="${minor} low, info or nit">${both ? `${minor} ` : ''}minor</span>` : '',
+		b.blocking ? `<span class="sh-sev sh-block" title="${b.blocking} medium or higher, not nits">${both ? `${b.blocking} ` : ''}fix</span>` : '',
+		minor ? `<span class="sh-sev sh-minor" title="${minor} low, info or nit">${both ? `${minor} ` : ''}minor</span>` : '',
 	].join('');
 	const outdated = b.outdated ? `, ${b.outdated} on outdated code` : '';
-	const stale = behind ? `<i class="bot-behind fa-solid fa-clock-rotate-left"></i>` : '';
-	return `<button class="bot-btn" data-bot="${esc(row.key)}" title="${b.open} unresolved ${esc(cfg.aiReviewLabel)} thread${b.open === 1 ? '' : 's'}${outdated}${behind ? `. ${esc(behind)}` : ''}"><i class="fa-solid fa-robot"></i><span class="n">${b.open}</span><span class="split">${split}</span>${stale}</button>`;
+	const stale = behind ? `<i class="sh-bot-behind fa-solid fa-clock-rotate-left"></i>` : '';
+	return `<button class="sh-bot-btn" data-bot="${esc(row.key)}" title="${b.open} unresolved ${esc(cfg.aiReviewLabel)} thread${b.open === 1 ? '' : 's'}${outdated}${behind ? `. ${esc(behind)}` : ''}"><i class="fa-solid fa-robot"></i><span class="sh-n">${b.open}</span><span class="sh-split">${split}</span>${stale}</button>`;
 }
 
 function cellParticipants(row: Row): string {
@@ -839,17 +839,17 @@ function cellParticipants(row: Row): string {
 	const latest = people[0];
 	const label = (p: { login: string }): string => (isMe(p.login, host) ? 'You' : displayName(p.login));
 	const last = lastActivityLine(row);
-	if (!latest) return `<div class="ppl-top"><span class="muted" title="Nobody but the author has commented, reviewed or committed yet">Nobody yet</span></div>${last}`;
+	if (!latest) return `<div class="sh-ppl-top"><span class="sh-muted" title="Nobody but the author has commented, reviewed or committed yet">Nobody yet</span></div>${last}`;
 	const shown = people.slice(0, 5).map((p) => {
 		const when = p.lastActive ? `active ${relTime(p.lastActive)}` : 'no activity yet';
-		return `<span class="avatar-wrap ${isMe(p.login, host) ? 'you' : ''}" title="${esc(member(p.login)?.name || p.name || p.login)} · ${esc(when)}">${avatar(p.login, host)}</span>`;
+		return `<span class="sh-avatar-wrap ${isMe(p.login, host) ? 'sh-you' : ''}" title="${esc(member(p.login)?.name || p.name || p.login)} · ${esc(when)}">${avatar(p.login, host)}</span>`;
 	});
-	const more = people.length > 5 ? `<span class="pile-more" title="${esc(people.slice(5).map(label).join(', '))}">+${people.length - 5}</span>` : '';
+	const more = people.length > 5 ? `<span class="sh-pile-more" title="${esc(people.slice(5).map(label).join(', '))}">+${people.length - 5}</span>` : '';
 	const names =
 		people.length <= 2
 			? people.map(label).join(', ')
 			: `${label(latest)}${latest.lastActive ? ` ${relTime(latest.lastActive).replace(' ago', '')}` : ''}`;
-	return `<div class="ppl-top"><div class="pile">${shown.join('')}${more}</div><span class="appr-names" title="Most recently active first">${esc(names)}</span></div>${last}`;
+	return `<div class="sh-ppl-top"><div class="sh-pile">${shown.join('')}${more}</div><span class="sh-appr-names" title="Most recently active first">${esc(names)}</span></div>${last}`;
 }
 
 const ACTIVITY_ICONS: Record<LastActivity['kind'], string> = {
@@ -874,7 +874,7 @@ function lastActivityLine(row: Row): string {
 	const who = mine ? 'You' : displayName(a.login);
 	const verb = { comment: 'commented', review: 'reviewed', commit: 'pushed' }[a.kind];
 	const title = `${mine ? 'You' : member(a.login)?.name || a.login}${isAuthor ? ' (author)' : ''} ${verb} ${relTime(a.at)}${yourTurn ? ' — your turn' : ''}`;
-	return `<span class="last-act ${yourTurn ? 'turn' : ''}" title="${esc(title)}"><i class="${ACTIVITY_ICONS[a.kind]}"></i>${esc(who)}${isAuthor && !mine ? ' (author)' : ''} · ${esc(relTime(a.at).replace(' ago', ''))}</span>`;
+	return `<span class="sh-last-act ${yourTurn ? 'sh-turn' : ''}" title="${esc(title)}"><i class="${ACTIVITY_ICONS[a.kind]}"></i>${esc(who)}${isAuthor && !mine ? ' (author)' : ''} · ${esc(relTime(a.at).replace(' ago', ''))}</span>`;
 }
 
 const CI_ICONS: Record<string, string> = {
@@ -895,7 +895,7 @@ function baseAgePill(d: PrDetail): string {
 	const hours = baseAgeHours(b);
 	if (hours === null) {
 		// Unknown is never shown as fresh, but only matters when there is a limit to check against.
-		return limit === null ? '' : `<span class="base-pill" title="${esc(`Could not check how old the base is: ${b.error ?? 'unknown error'}`)}">base ?</span>`;
+		return limit === null ? '' : `<span class="sh-base-pill" title="${esc(`Could not check how old the base is: ${b.error ?? 'unknown error'}`)}">base ?</span>`;
 	}
 	const old = baseTooOld(b) === true;
 	const showFrom = limit === null ? QUIET_BASE_AGE_HOURS : limit / 2;
@@ -903,24 +903,24 @@ function baseAgePill(d: PrDetail): string {
 	const age = hours < 48 ? `${Math.floor(hours)}h` : `${Math.floor(hours / 24)}d`;
 	const behind = b.behindBy === null ? '' : `, ${b.behindBy} commit${b.behindBy === 1 ? '' : 's'} behind`;
 	const title = `Branched from ${b.against} ${age} ago${behind}${limit === null ? '' : ` · limit ${limit}h`}`;
-	return `<span class="${old ? 'base-pill old' : 'base-pill'}" title="${esc(title)}"><i class="fa-solid fa-code-branch"></i> base ${age} old</span>`;
+	return `<span class="${old ? 'sh-base-pill sh-old' : 'sh-base-pill'}" title="${esc(title)}"><i class="fa-solid fa-code-branch"></i> base ${age} old</span>`;
 }
 
 function cellStatus(row: Row): string {
 	const d = row.detail;
 	const parts: string[] = [];
-	if (d?.state === 'MERGED') parts.push(`<span class="merged-pill" title="${esc(`Merged ${relTime(d.mergedAt)}`.trim())}"><i class="fa-solid fa-code-merge"></i> Merged</span>`);
-	else if (d?.state === 'CLOSED') parts.push(`<span class="draft-pill" title="Closed without merging">Closed</span>`);
-	else if (row.light.isDraft) parts.push(`<span class="draft-pill" title="Draft: not marked as ready for review">Draft</span>`);
+	if (d?.state === 'MERGED') parts.push(`<span class="sh-merged-pill" title="${esc(`Merged ${relTime(d.mergedAt)}`.trim())}"><i class="fa-solid fa-code-merge"></i> Merged</span>`);
+	else if (d?.state === 'CLOSED') parts.push(`<span class="sh-draft-pill" title="Closed without merging">Closed</span>`);
+	else if (row.light.isDraft) parts.push(`<span class="sh-draft-pill" title="Draft: not marked as ready for review">Draft</span>`);
 	if (!d) return parts.join('') || skel(40);
 	const ci = (d.checks || '').toLowerCase();
 	const ciIcon = CI_ICONS[ci];
-	if (ciIcon) parts.push(`<i class="ci-${ci} ${ciIcon}" title="Checks: ${ci}"></i>`);
+	if (ciIcon) parts.push(`<i class="sh-ci-${ci} ${ciIcon}" title="Checks: ${ci}"></i>`);
 	parts.push(baseAgePill(d));
-	if (d.mergeable === 'CONFLICTING') parts.push(`<i class="conflict fa-solid fa-code-compare" title="Merge conflicts"></i>`);
+	if (d.mergeable === 'CONFLICTING') parts.push(`<i class="sh-conflict fa-solid fa-code-compare" title="Merge conflicts"></i>`);
 	if (d.reviewDecision === 'APPROVED' && d.state === 'OPEN') parts.push(`<i class="fa-solid fa-thumbs-up" style="color:var(--ok)" title="Review decision: approved"></i>`);
-	if (d.size) parts.push(`<span class="size" title="${d.size.files} files"><span class="add">+${d.size.additions}</span> <span class="del">−${d.size.deletions}</span></span>`);
-	return `<div class="status">${parts.join('')}</div>`;
+	if (d.size) parts.push(`<span class="sh-size" title="${d.size.files} files"><span class="sh-add">+${d.size.additions}</span> <span class="sh-del">−${d.size.deletions}</span></span>`);
+	return `<div class="sh-status">${parts.join('')}</div>`;
 }
 
 function cellUpdated(row: Row): string {
@@ -928,16 +928,16 @@ function cellUpdated(row: Row): string {
 	const checked = row.lastFetch ? `checked ${relTime(new Date(row.lastFetch).toISOString())}` : 'not checked yet';
 	const title = row.error ? `Last refresh failed: ${row.error}` : `Updated ${new Date(row.light.updatedAt).toLocaleString()} · ${checked}`;
 	const icon = row.error ? 'fa-solid fa-triangle-exclamation' : 'fa-solid fa-rotate';
-	return `<span class="upd-time" title="${esc(title)}">${esc(relTime(row.light.updatedAt))}</span><button class="row-refresh ${busy ? 'busy' : ''} ${row.error ? 'err' : ''}" data-refresh="${esc(row.key)}" title="${esc(title)} — click to refresh this row"><i class="${icon}"></i></button>`;
+	return `<span class="sh-upd-time" title="${esc(title)}">${esc(relTime(row.light.updatedAt))}</span><button class="sh-row-refresh ${busy ? 'sh-busy' : ''} ${row.error ? 'sh-err' : ''}" data-refresh="${esc(row.key)}" title="${esc(title)} — click to refresh this row"><i class="${icon}"></i></button>`;
 }
 
 function renderRow(row: Row): void {
-	row.el.root.classList.toggle('child', row.depth > 0);
+	row.el.root.classList.toggle('sh-child', row.depth > 0);
 	// One level of indent shows the stack; deeper PRs stay in order at the same inset.
 	row.el.root.style.setProperty('--depth', String(Math.min(row.depth, 1)));
-	row.el.root.classList.toggle('merged', row.detail?.state === 'MERGED');
-	row.el.root.classList.toggle('closed', row.detail?.state === 'CLOSED');
-	row.el.root.classList.toggle('draft', row.light.isDraft && row.detail?.state !== 'MERGED' && row.detail?.state !== 'CLOSED');
+	row.el.root.classList.toggle('sh-merged', row.detail?.state === 'MERGED');
+	row.el.root.classList.toggle('sh-closed', row.detail?.state === 'CLOSED');
+	row.el.root.classList.toggle('sh-draft', row.light.isDraft && row.detail?.state !== 'MERGED' && row.detail?.state !== 'CLOSED');
 	setCell(row, 'pr', cellPr(row), false);
 	setCell(row, 'wait', cellWait(row));
 	setCell(row, 'appr', cellApprovals(row));
@@ -1093,7 +1093,7 @@ function layout(): void {
 		let gel = groupEls.get(g.key);
 		if (!gel) {
 			gel = document.createElement('div');
-			gel.className = 'group';
+			gel.className = 'sh-group';
 			gel.dataset.key = g.key;
 			groupEls.set(g.key, gel);
 		}
@@ -1102,9 +1102,9 @@ function layout(): void {
 			if (groupEl.children[i] !== m.el.root) groupEl.insertBefore(m.el.root, groupEl.children[i] || null);
 		});
 		while (gel.children.length > g.members.length) gel.lastElementChild?.remove();
-		gel.classList.toggle('you', g.you);
-		gel.classList.toggle('approved', g.approved && !g.blocked);
-		gel.classList.toggle('approved-blocked', g.blocked);
+		gel.classList.toggle('sh-you', g.you);
+		gel.classList.toggle('sh-approved', g.approved && !g.blocked);
+		gel.classList.toggle('sh-approved-blocked', g.blocked);
 		usedKeys.add(g.key);
 		wanted.push(gel);
 	}
@@ -1192,9 +1192,9 @@ function renderChrome(): void {
 	];
 	const html = tiles
 		.map(
-			(t) => `<button class="tile ${t.cls}" data-tile="${t.id ?? ''}" aria-pressed="${S.tile === t.id && t.id !== null}" title="${esc(t.title)}">
-				<div class="t-label"><i class="${t.icon}"></i>${t.label}</div>
-				<div class="t-value">${t.value}${t.note ? `<span class="t-note">${t.note}</span>` : ''}</div>
+			(t) => `<button class="sh-tile sh-${t.cls}" data-tile="${t.id ?? ''}" aria-pressed="${S.tile === t.id && t.id !== null}" title="${esc(t.title)}">
+				<div class="sh-t-label"><i class="${t.icon}"></i>${t.label}</div>
+				<div class="sh-t-value">${t.value}${t.note ? `<span class="sh-t-note">${t.note}</span>` : ''}</div>
 			</button>`
 		)
 		.join('');
@@ -1211,10 +1211,10 @@ function renderChrome(): void {
 			const waitN = inScopeRows.filter((r) => waitingOnMember(r, m.id)).length;
 			const bell = reviewers().includes(m.id);
 			const who = m.id === cfg.me ? 'you' : m.short;
-			return `<span class="person ${on ? 'on' : ''}">
-				<button class="p-main" data-person="${esc(m.id)}" title="Show only pull requests ${m.id === cfg.me ? 'you' : esc(m.name)} wrote">${avatar(Object.values(m.logins)[0] ?? '', Object.keys(m.logins)[0] ?? '')}${esc(m.short)} <span class="count">${n}</span></button>
-				<button class="p-wait ${waiting ? 'on' : ''}" data-wait="${esc(m.id)}" title="Show only pull requests waiting on ${esc(who)} (${waitN}): ${WAIT_REASONS_TITLE}"><i class="fa-${waiting ? 'solid' : 'regular'} fa-hourglass-half"></i>${waitN ? `<span class="count">${waitN}</span>` : ''}</button>
-				<button class="p-bell ${bell ? 'on' : ''}" data-bell="${esc(m.id)}" title="${bell ? 'Hide' : 'Include'} pull requests that request a review from ${esc(who)} or have ${esc(who)} as an assignee"><i class="fa-${bell ? 'solid' : 'regular'} fa-bell"></i></button>
+			return `<span class="sh-person ${on ? 'sh-on' : ''}">
+				<button class="sh-p-main" data-person="${esc(m.id)}" title="Show only pull requests ${m.id === cfg.me ? 'you' : esc(m.name)} wrote">${avatar(Object.values(m.logins)[0] ?? '', Object.keys(m.logins)[0] ?? '')}${esc(m.short)} <span class="sh-count">${n}</span></button>
+				<button class="sh-p-wait ${waiting ? 'sh-on' : ''}" data-wait="${esc(m.id)}" title="Show only pull requests waiting on ${esc(who)} (${waitN}): ${WAIT_REASONS_TITLE}"><i class="fa-${waiting ? 'solid' : 'regular'} fa-hourglass-half"></i>${waitN ? `<span class="sh-count">${waitN}</span>` : ''}</button>
+				<button class="sh-p-bell ${bell ? 'sh-on' : ''}" data-bell="${esc(m.id)}" title="${bell ? 'Hide' : 'Include'} pull requests that request a review from ${esc(who)} or have ${esc(who)} as an assignee"><i class="fa-${bell ? 'solid' : 'regular'} fa-bell"></i></button>
 			</span>`;
 		})
 		.join('');
@@ -1224,7 +1224,7 @@ function renderChrome(): void {
 	const repos = repoChips(inScopeRows)
 		.map(({ key, label, icon, n }) => {
 			const on = S.repos.includes(key);
-			return `<button class="chip-btn ${on ? 'on' : ''}" data-repo="${esc(key)}" title="Show only pull requests in ${esc(label)}"><i class="${icon}"></i>${esc(label)} <span class="count">${n}</span></button>`;
+			return `<button class="sh-chip-btn ${on ? 'sh-on' : ''}" data-repo="${esc(key)}" title="Show only pull requests in ${esc(label)}"><i class="${icon}"></i>${esc(label)} <span class="sh-count">${n}</span></button>`;
 		})
 		.join('');
 	const labelButtons = cfg.repos.map((repo) => {
@@ -1233,7 +1233,7 @@ function renderChrome(): void {
 		const on = S.labelRepo === key;
 		const count = inScopeRows.filter((row) => labelMatch(row.light) === repo).length;
 		const labels = repo.labels.join(' + ');
-		return `<button class="chip-btn ${on ? 'on' : ''}" data-label-repo="${esc(key)}" aria-pressed="${on}" title="Show PRs in ${esc(repo.owner)}/${esc(repo.name)} with all these labels"><i class="fa-solid fa-tags"></i>${esc(repo.short)} · ${esc(labels)} <span class="count">${count}</span></button>`;
+		return `<button class="sh-chip-btn ${on ? 'sh-on' : ''}" data-label-repo="${esc(key)}" aria-pressed="${on}" title="Show PRs in ${esc(repo.owner)}/${esc(repo.name)} with all these labels"><i class="fa-solid fa-tags"></i>${esc(repo.short)} · ${esc(labels)} <span class="sh-count">${count}</span></button>`;
 	}).join('');
 	const reposEl = $('#repos');
 	if (reposEl.innerHTML !== repos + labelButtons) reposEl.innerHTML = repos + labelButtons;
@@ -1245,13 +1245,13 @@ function renderChrome(): void {
 	const partialN = scopedGroups.filter((g) => g.partial).length;
 	// Approval chips filter like the repo chips: select any combination, or none for all.
 	const approvals = `
-		<button class="chip-btn ${S.onlyApproved ? 'on' : ''}" data-toggle="onlyApproved" title="Show only approved pull requests and fully approved stacks (combine with Partially approved)"><i class="fa-solid fa-check"></i>Approved <span class="count">${approvedN}</span></button>
-		<button class="chip-btn ${S.onlyPartial ? 'on' : ''}" data-toggle="onlyPartial" title="Show only stacks where some pull requests are approved (combine with Approved)"><i class="fa-solid fa-list-check"></i>Partially approved <span class="count">${partialN}</span></button>`;
+		<button class="sh-chip-btn ${S.onlyApproved ? 'sh-on' : ''}" data-toggle="onlyApproved" title="Show only approved pull requests and fully approved stacks (combine with Partially approved)"><i class="fa-solid fa-check"></i>Approved <span class="sh-count">${approvedN}</span></button>
+		<button class="sh-chip-btn ${S.onlyPartial ? 'sh-on' : ''}" data-toggle="onlyPartial" title="Show only stacks where some pull requests are approved (combine with Approved)"><i class="fa-solid fa-list-check"></i>Partially approved <span class="sh-count">${partialN}</span></button>`;
 	const approvalsEl = $('#approvals');
 	if (approvalsEl.innerHTML !== approvals) approvalsEl.innerHTML = approvals;
 	const toggles = `
-		<button class="chip-btn ${S.drafts ? 'on' : ''}" data-toggle="drafts" title="Show draft pull requests"><i class="fa-regular fa-file-lines"></i>Drafts <span class="count">${draftN}</span></button>
-		<button class="chip-btn ${S.dormant ? 'on' : ''}" data-toggle="dormant" title="Show pull requests with no update for 60+ days · The ones that request your review show either way"><i class="fa-solid fa-moon"></i>Dormant 60d+ <span class="count">${dormantN}</span></button>`;
+		<button class="sh-chip-btn ${S.drafts ? 'sh-on' : ''}" data-toggle="drafts" title="Show draft pull requests"><i class="fa-regular fa-file-lines"></i>Drafts <span class="sh-count">${draftN}</span></button>
+		<button class="sh-chip-btn ${S.dormant ? 'sh-on' : ''}" data-toggle="dormant" title="Show pull requests with no update for 60+ days · The ones that request your review show either way"><i class="fa-solid fa-moon"></i>Dormant 60d+ <span class="sh-count">${dormantN}</span></button>`;
 	const togglesEl = $('#toggles');
 	if (togglesEl.innerHTML !== toggles) togglesEl.innerHTML = toggles;
 
@@ -1263,7 +1263,7 @@ function renderChrome(): void {
 	const filtersCount = $('#filters-count');
 	filtersCount.hidden = !activeFilters;
 	filtersCount.textContent = String(activeFilters);
-	$('#filters-btn').classList.toggle('active', activeFilters > 0);
+	$('#filters-btn').classList.toggle('sh-active', activeFilters > 0);
 
 	// Header bits
 	// Show the budget of the first host that reports one (github.com does; most Enterprise servers don't).
@@ -1273,7 +1273,7 @@ function renderChrome(): void {
 	if (gh) {
 		rateEl.innerHTML = `<i class="fa-solid fa-gauge-high"></i>${gh.remaining.toLocaleString()}/${gh.limit.toLocaleString()}`;
 		rateEl.title = `${cfg.hosts[rateHost ?? '']?.hostname ?? 'GitHub'} GraphQL budget; resets ${new Date(gh.resetAt).toLocaleTimeString()}`;
-		rateEl.classList.toggle('low', gh.remaining < 500);
+		rateEl.classList.toggle('sh-low', gh.remaining < 500);
 	}
 	const total = [...rows.values()].filter((r) => !r.gone).length;
 	const brandSub = ROOT.querySelector('#brand-sub'); // not there with `header: false`
@@ -1288,7 +1288,7 @@ function renderChrome(): void {
 	banner.hidden = !errs.length;
 	if (errs.length) {
 		banner.innerHTML = `<i class="fa-solid fa-plug-circle-exclamation"></i><div>${errs
-			.map(([h, m]) => `<strong>${esc(cfg.hosts[h]?.hostname || 'Dashboard server')}</strong> could not be reached; showing the last known data. <span class="mono">${esc(m.slice(0, 220))}</span>`)
+			.map(([h, m]) => `<strong>${esc(cfg.hosts[h]?.hostname || 'Dashboard server')}</strong> could not be reached; showing the last known data. <span class="sh-mono">${esc(m.slice(0, 220))}</span>`)
 			.join('<br>')}</div>`;
 	}
 
@@ -1416,7 +1416,7 @@ function markMerged(row: Row): void {
 	renderRow(row);
 	setTimeout(() => {
 		const gel = row.el.root.parentElement;
-		if (gel && gel.children.length === 1) gel.classList.add('leaving');
+		if (gel && gel.children.length === 1) gel.classList.add('sh-leaving');
 		else row.el.root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, fill: 'forwards' });
 		setTimeout(() => {
 			row.leavingVisible = false;
@@ -1431,7 +1431,7 @@ function removeRow(row: Row): void {
 	row.gone = true;
 	row.leavingVisible = true;
 	const gel = row.el.root.parentElement;
-	if (gel && gel.children.length === 1) gel.classList.add('leaving');
+	if (gel && gel.children.length === 1) gel.classList.add('sh-leaving');
 	else row.el.root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' });
 	setTimeout(() => {
 		row.leavingVisible = false;
@@ -1443,7 +1443,7 @@ function removeRow(row: Row): void {
 async function refreshList({ force = false }: { force?: boolean } = {}): Promise<void> {
 	if (listBusy || !booted) return;
 	listBusy = true;
-	$('#refresh').classList.add('busy');
+	$('#refresh').classList.add('sh-busy');
 	// In "list" mode, Refresh now asks only for the list, not for each row.
 	const listOnly = cfg.refresh === 'list';
 	try {
@@ -1508,7 +1508,7 @@ async function refreshList({ force = false }: { force?: boolean } = {}): Promise
 		hostErrors = { server: errorMessage(e) };
 	} finally {
 		listBusy = false;
-		$('#refresh').classList.remove('busy');
+		$('#refresh').classList.remove('sh-busy');
 		scheduleLayout();
 		void refreshHerdr();
 		void refreshMerged({ force });
@@ -1599,7 +1599,7 @@ function followUpsPill(p: MergedPr): string {
 	// Asks the code may have done since don't count, so a PR with only those has no pill.
 	const n = liveFollowUps(followUps.get(p.key)).length;
 	if (!n) return '';
-	return `<button class="followups-pill" data-followups="${esc(p.key)}" title="Non-blocking asks left on this PR"><i class="fa-solid fa-list-check"></i> ${n} follow-up${n === 1 ? '' : 's'}</button>`;
+	return `<button class="sh-followups-pill" data-followups="${esc(p.key)}" title="Non-blocking asks left on this PR"><i class="fa-solid fa-list-check"></i> ${n} follow-up${n === 1 ? '' : 's'}</button>`;
 }
 
 const NO_APPROVAL_TITLE = 'Merged with no approving review from a person other than the author';
@@ -1623,15 +1623,15 @@ function renderShipped(): void {
 	const unapproved = withoutApproval(list);
 	const noApproval = (p: MergedPr): boolean => p.approvedByHuman === false;
 	const onlyNoApproval = unapproved !== null && S.shippedNoApproval;
-	const followUpsChip = !features.followups ? '' : `<button class="chip-btn ${S.shippedNeedsFollowUp ? 'on' : ''}" data-shipped-followups title="Show only merged PRs that left follow-ups behind"><i class="fa-solid fa-list-check"></i>Needs follow-up <span class="count">${needN}</span></button>`;
-	const noApprovalChip = unapproved === null ? '' : `<button class="chip-btn ${S.shippedNoApproval ? 'on' : ''}" data-shipped-no-approval title="${NO_APPROVAL_TITLE}: show only those"><i class="fa-regular fa-circle"></i>No approval <span class="count">${unapproved.length}</span></button>`;
+	const followUpsChip = !features.followups ? '' : `<button class="sh-chip-btn ${S.shippedNeedsFollowUp ? 'sh-on' : ''}" data-shipped-followups title="Show only merged PRs that left follow-ups behind"><i class="fa-solid fa-list-check"></i>Needs follow-up <span class="sh-count">${needN}</span></button>`;
+	const noApprovalChip = unapproved === null ? '' : `<button class="sh-chip-btn ${S.shippedNoApproval ? 'sh-on' : ''}" data-shipped-no-approval title="${NO_APPROVAL_TITLE}: show only those"><i class="fa-regular fa-circle"></i>No approval <span class="sh-count">${unapproved.length}</span></button>`;
 	$('#shipped-filter').innerHTML = followUpsChip + noApprovalChip;
 	const shown = (onlyNeeding ? needing.prs : list).filter((p) => !onlyNoApproval || noApproval(p));
 
 	const people = countByAuthor(shown, displayName).map(([n, c]) => `${esc(n)} <b>${c}</b>`).join(' · ');
 	const errorLine = [mergedError, followUpsError]
 		.filter(Boolean)
-		.map((e) => `<span class="shipped-error"><i class="fa-solid fa-triangle-exclamation"></i> ${esc(e)}</span>`)
+		.map((e) => `<span class="sh-shipped-error"><i class="fa-solid fa-triangle-exclamation"></i> ${esc(e)}</span>`)
 		.join('');
 	let empty = `Nothing merged ${label}.`;
 	if (list.length && onlyNeeding && (needing.loading || !needing.prs.length)) empty = needing.loading ? 'Loading follow-ups…' : `Nothing merged ${label} needs a follow-up.`;
@@ -1646,8 +1646,8 @@ function renderShipped(): void {
 				${avatar(p.author, p.host)}
 				<a href="${esc(p.url)}" target="_blank" rel="noopener" title="${esc(p.title)}">${esc(p.title)}</a>
 				${followUpsPill(p)}
-				${noApproval(p) ? `<span class="no-approval-pill" title="${NO_APPROVAL_TITLE}${p.mergedBy ? ` · Merged by ${esc(displayName(p.mergedBy))}` : ''}">no approval</span>` : ''}
-				<span class="ref" title="${esc(cfg.hosts[p.host]?.hostname)}/${esc(p.owner)}/${esc(p.repo)}">${esc(repoShort(p.host, p.owner, p.repo))}#${p.number}</span>
+				${noApproval(p) ? `<span class="sh-no-approval-pill" title="${NO_APPROVAL_TITLE}${p.mergedBy ? ` · Merged by ${esc(displayName(p.mergedBy))}` : ''}">no approval</span>` : ''}
+				<span class="sh-ref" title="${esc(cfg.hosts[p.host]?.hostname)}/${esc(p.owner)}/${esc(p.repo)}">${esc(repoShort(p.host, p.owner, p.repo))}#${p.number}</span>
 				<time datetime="${esc(p.mergedAt)}" title="${esc(when?.toLocaleString())}">${esc(when?.toLocaleDateString(undefined, day))}</time>
 			</li>`;
 		})
@@ -1697,8 +1697,8 @@ function herdrChips(row: Row): string[] {
 		const best = p.signals[0] ?? 'branch';
 		const g = p.git;
 		const gitBits = [
-			g && g.dirty ? `<span class="hd-git" title="${g.dirty} uncommitted change${g.dirty === 1 ? '' : 's'}"><i class="fa-solid fa-pen"></i>${g.dirty}</span>` : '',
-			g && g.unpushed ? `<span class="hd-git" title="${g.unpushed} unpushed commit${g.unpushed === 1 ? '' : 's'}"><i class="fa-solid fa-arrow-up"></i>${g.unpushed}</span>` : '',
+			g && g.dirty ? `<span class="sh-hd-git" title="${g.dirty} uncommitted change${g.dirty === 1 ? '' : 's'}"><i class="fa-solid fa-pen"></i>${g.dirty}</span>` : '',
+			g && g.unpushed ? `<span class="sh-hd-git" title="${g.unpushed} unpushed commit${g.unpushed === 1 ? '' : 's'}"><i class="fa-solid fa-arrow-up"></i>${g.unpushed}</span>` : '',
 		].join('');
 		const changed = p.lastChangeAt ? `; changed ${relTime(new Date(p.lastChangeAt).toISOString())}` : '';
 		const title = [
@@ -1709,25 +1709,25 @@ function herdrChips(row: Row): string[] {
 		]
 			.filter(Boolean)
 			.join('\n');
-		return `<button class="herdr-chip st-${esc(status)}" data-herdr-pane="${esc(p.paneId)}" title="${esc(title)}"><span class="hd-dot"></span><i class="fa-solid fa-terminal"></i>${esc(where)}<i class="hd-sig ${HERDR_SIGNAL_TEXT[best].icon}"></i>${gitBits}</button>`;
+		return `<button class="sh-herdr-chip sh-st-${esc(status)}" data-herdr-pane="${esc(p.paneId)}" title="${esc(title)}"><span class="sh-hd-dot"></span><i class="fa-solid fa-terminal"></i>${esc(where)}<i class="sh-hd-sig ${HERDR_SIGNAL_TEXT[best].icon}"></i>${gitBits}</button>`;
 	});
 	if (links.length > 2) {
-		chips.push(`<span class="assoc" title="${esc(links.slice(2).map((p) => p.workspaceLabel || p.paneId).join(', '))}">+${links.length - 2} panes</span>`);
+		chips.push(`<span class="sh-assoc" title="${esc(links.slice(2).map((p) => p.workspaceLabel || p.paneId).join(', '))}">+${links.length - 2} panes</span>`);
 	}
 	return chips;
 }
 
 async function focusHerdrPane(button: HTMLElement, paneId: string): Promise<void> {
-	button.classList.remove('hd-ok', 'hd-fail');
+	button.classList.remove('sh-hd-ok', 'sh-hd-fail');
 	try {
 		const res = await api('/api/herdr/focus', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ paneId }) });
-		button.classList.add(res.ok ? 'hd-ok' : 'hd-fail');
+		button.classList.add(res.ok ? 'sh-hd-ok' : 'sh-hd-fail');
 		if (!res.ok) button.title = `Could not focus the pane: ${(await res.json().catch(() => ({ error: res.statusText }))).error}`;
 	} catch (e) {
-		button.classList.add('hd-fail');
+		button.classList.add('sh-hd-fail');
 		button.title = `Could not focus the pane: ${errorMessage(e)}`;
 	}
-	setTimeout(() => button.classList.remove('hd-ok', 'hd-fail'), 1500);
+	setTimeout(() => button.classList.remove('sh-hd-ok', 'sh-hd-fail'), 1500);
 }
 
 // ---------------------------------------------------------------------------
@@ -1789,7 +1789,7 @@ const SEVERITY_ORDER: Record<Severity, number> = { critical: 0, high: 1, medium:
 
 /** The last two parts of a file path, with the line. */
 function findingPath(path: string | null, line: number | null): string {
-	return path ? `<span class="f-path" title="${esc(path)}${line ? `:${line}` : ''}">${esc(path.split('/').slice(-2).join('/'))}${line ? `:${line}` : ''}</span>` : '';
+	return path ? `<span class="sh-f-path" title="${esc(path)}${line ? `:${line}` : ''}">${esc(path.split('/').slice(-2).join('/'))}${line ? `:${line}` : ''}</span>` : '';
 }
 
 function openBotPopover(btn: HTMLElement, row: Row): void {
@@ -1799,12 +1799,12 @@ function openBotPopover(btn: HTMLElement, row: Row): void {
 	const items = [...b.findings]
 		.sort((x, y) => SEVERITY_ORDER[x.severity] - SEVERITY_ORDER[y.severity])
 		.map(
-			(f: BotFinding) => `<a class="finding" href="${esc(f.url)}" target="_blank" rel="noopener" title="Open this thread">
-				<div class="f-title">${esc(f.title)}</div>
-				<div class="f-meta">
-					<span class="sev-tag ${esc(f.severity)}" title="Severity">${esc(f.severity)}</span>
-					<span class="sev-tag" title="Kind of finding">${esc(f.kind)}</span>
-					${f.outdated ? '<span class="sev-tag" title="The code changed since this comment">outdated</span>' : ''}
+			(f: BotFinding) => `<a class="sh-finding" href="${esc(f.url)}" target="_blank" rel="noopener" title="Open this thread">
+				<div class="sh-f-title">${esc(f.title)}</div>
+				<div class="sh-f-meta">
+					<span class="sh-sev-tag sh-${esc(f.severity)}" title="Severity">${esc(f.severity)}</span>
+					<span class="sh-sev-tag" title="Kind of finding">${esc(f.kind)}</span>
+					${f.outdated ? '<span class="sh-sev-tag" title="The code changed since this comment">outdated</span>' : ''}
 					${findingPath(f.path, f.line)}
 				</div>
 			</a>`
@@ -1834,11 +1834,11 @@ function openFollowUpsPopover(btn: HTMLElement, key: string): void {
 	const pr = merged.find((p) => p.key === key);
 	if (!live.length || !pr) return;
 	const pop = $('#popover');
-	const item = (f: FollowUp) => `<a class="finding${f.stale ? ' maybe-done' : ''}" href="${esc(f.url)}" target="_blank" rel="noopener" title="Open where this was asked">
-				<div class="f-title">${esc(f.text)}</div>
-				<div class="f-meta">
+	const item = (f: FollowUp) => `<a class="sh-finding${f.stale ? ' sh-maybe-done' : ''}" href="${esc(f.url)}" target="_blank" rel="noopener" title="Open where this was asked">
+				<div class="sh-f-title">${esc(f.text)}</div>
+				<div class="sh-f-meta">
 					${avatar(f.author, pr.host)}<span>${esc(displayName(f.author))}</span>
-					<span class="sev-tag" title="Where this was asked">${esc(f.source)}</span>
+					<span class="sh-sev-tag" title="Where this was asked">${esc(f.source)}</span>
 					${findingPath(f.path, f.line)}
 				</div>
 			</a>`;
@@ -1976,7 +1976,7 @@ $('#shipped').addEventListener('toggle', () => {
 });
 // Only visible on narrow screens, where the chip groups start collapsed.
 $('#filters-btn').addEventListener('click', () => {
-	const open = $('#filters').classList.toggle('open');
+	const open = $('#filters').classList.toggle('sh-open');
 	$('#filters-btn').setAttribute('aria-expanded', String(open));
 });
 $('#theme').addEventListener('click', () => {
