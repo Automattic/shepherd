@@ -26,6 +26,12 @@ describe('followUpLines', () => {
 		expect(followUpLines('Follow-ups:\n- Move the parser\n  into its own file\n- Done')).toEqual(['Move the parser into its own file', 'Done']);
 	});
 
+	test('ticked tasks outside a follow-up list are already done', () => {
+		const body = '## Tasks\n- [x] TODO: add tests\n- [X] Follow-up: rename the flag\n- [ ] TODO: add docs';
+		expect(followUpLines(body, { description: true })).toEqual(['TODO: add docs']);
+		expect(followUpLines(body)).toEqual(['TODO: add docs']);
+	});
+
 	test('a plain line that names later work is kept, on its own', () => {
 		const body = 'Approving.\nWe can rename this in a follow-up.\nNice work on the tests.\nTODO: remove the flag once it ships';
 		expect(followUpLines(body)).toEqual(['We can rename this in a follow-up.', 'TODO: remove the flag once it ships']);

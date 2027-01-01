@@ -154,11 +154,13 @@ export function followUpLines(body: string | null, { description = false }: { de
 			continue;
 		}
 		const item = LIST_ITEM.exec(raw);
+		if (item && CHECKBOX.exec(item[1]!)?.[1]?.toLowerCase() === 'x') {
+			last = -1; // done already
+			continue;
+		}
 		if (underHeading) {
 			if (item) {
-				const check = CHECKBOX.exec(item[1]!);
-				if (check?.[1]?.toLowerCase() === 'x') last = -1; // done already
-				else last = out.push(item[1]!.replace(CHECKBOX, '')) - 1;
+				last = out.push(item[1]!.replace(CHECKBOX, '')) - 1;
 				continue;
 			}
 			// A blank line resets `last`, so only an indented line right under an item continues it.
